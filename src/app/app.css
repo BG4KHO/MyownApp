@@ -1780,6 +1780,328 @@ kbd {
   font-size: 8px;
 }
 
+.reading-kpis {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  overflow: hidden;
+  margin-bottom: 14px;
+  border: 1px solid #ddd9ce;
+  border-radius: 13px;
+  background: #e4e0d5;
+  gap: 1px;
+}
+
+.reading-kpis article {
+  display: grid;
+  gap: 6px;
+  padding: 15px;
+  background: #fffef9;
+}
+
+.reading-kpis span {
+  color: #7f8881;
+  font-size: 9px;
+}
+
+.reading-kpis strong {
+  font-family: Georgia, serif;
+  font-size: 25px;
+  font-weight: 500;
+}
+
+.reading-kpis small {
+  font-family: "Microsoft YaHei", sans-serif;
+  font-size: 10px;
+}
+
+.reading-chart-panel {
+  margin-bottom: 14px;
+  border: 1px solid #ddd9ce;
+  border-radius: 13px;
+  background: #fffef9;
+}
+
+.reading-chart-panel > header {
+  padding: 14px 17px 2px;
+}
+
+.reading-chart-panel h2 {
+  margin: 4px 0 0;
+  font-family: Georgia, "Microsoft YaHei", serif;
+  font-size: 19px;
+  font-weight: 500;
+}
+
+.reading-month-chart {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 18px;
+  align-items: end;
+  height: 155px;
+  padding: 15px 24px 18px;
+}
+
+.reading-month-chart > div {
+  display: grid;
+  justify-items: center;
+  align-items: end;
+  align-self: end;
+  gap: 4px;
+}
+
+.reading-bar {
+  width: min(54px, 70%);
+  min-height: 4px;
+  border-radius: 6px 6px 2px 2px;
+  background: linear-gradient(180deg, #b99a5d, #527765);
+}
+
+.reading-month-chart strong {
+  color: #42554b;
+  font-family: Consolas, monospace;
+  font-size: 9px;
+}
+
+.reading-month-chart small {
+  color: #858d86;
+  font-size: 8px;
+}
+
+.reading-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.reading-book {
+  display: grid;
+  min-height: 225px;
+  align-content: space-between;
+  border: 1px solid #d9d4c7;
+  border-radius: 13px;
+  padding: 15px;
+  color: #f9f6ed;
+  background: #405e50;
+  text-align: left;
+  box-shadow: 0 12px 30px rgba(38, 48, 42, 0.09);
+}
+
+.reading-book.tone-2 {
+  background: #61533f;
+}
+
+.reading-book.tone-3 {
+  background: #4b5368;
+}
+
+.reading-book.tone-4 {
+  background: #6c4c49;
+}
+
+.reading-book > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  color: rgba(255, 255, 255, 0.68);
+  font-size: 9px;
+}
+
+.reading-book > strong {
+  margin-top: auto;
+  font-family: Georgia, "Microsoft YaHei", serif;
+  font-size: 21px;
+  font-weight: 500;
+}
+
+.reading-book > p {
+  margin: 6px 0 15px;
+  color: rgba(255, 255, 255, 0.66);
+  font-size: 10px;
+}
+
+.reading-book .progress-track {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.reading-book .progress-track i {
+  background: #e2c77e;
+}
+
+.reading-book footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  color: rgba(255, 255, 255, 0.7);
+  font-family: Consolas, monospace;
+  font-size: 9px;
+}
+
+.progress-track {
+  height: 7px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #e7e4da;
+}
+
+.progress-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #5c806d;
+}
+
+.reading-progress-hero {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 17px;
+  padding: 14px;
+  border-radius: 11px;
+  color: #f2f3ed;
+  background: #304a40;
+}
+
+.reading-progress-hero > div:first-child {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.reading-progress-hero span,
+.reading-progress-hero small {
+  color: #b8c8c0;
+  font-size: 9px;
+}
+
+.reading-progress-hero strong {
+  font-family: Georgia, serif;
+  font-size: 28px;
+  font-weight: 500;
+}
+
+.reading-progress-hero .progress-track {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.reading-progress-hero .progress-track i {
+  background: #e0c57a;
+}
+
+.reading-section {
+  display: grid;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 17px;
+  border-top: 1px solid #e4e0d6;
+}
+
+.reading-section > header {
+  display: flex;
+  justify-content: space-between;
+}
+
+.reading-section h3 {
+  margin: 0;
+  font-family: Georgia, "Microsoft YaHei", serif;
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.reading-section > header span {
+  color: #858c86;
+  font-size: 9px;
+}
+
+.reading-history {
+  display: grid;
+}
+
+.reading-history > div {
+  display: grid;
+  grid-template-columns: 85px minmax(0, 1fr) 100px;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid #ece8de;
+  font-size: 10px;
+}
+
+.reading-history time,
+.reading-history small {
+  color: #858d86;
+  font-size: 8px;
+}
+
+.note-composer {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: start;
+}
+
+.note-composer input,
+.note-composer textarea {
+  border: 1px solid #dad6ca;
+  border-radius: 8px;
+  padding: 8px 9px;
+  background: #fbfaf5;
+}
+
+.note-composer textarea {
+  min-height: 72px;
+  resize: vertical;
+}
+
+.note-composer .checkbox-label {
+  grid-column: 1 / 3;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: #707a73;
+  font-size: 9px;
+}
+
+.reading-note-list {
+  display: grid;
+  gap: 8px;
+}
+
+.reading-note-list article {
+  position: relative;
+  padding: 11px 35px 11px 12px;
+  border: 1px solid #e1ddd2;
+  border-radius: 9px;
+  background: #fbfaf5;
+}
+
+.reading-note-list article > div {
+  display: flex;
+  gap: 6px;
+}
+
+.reading-note-list article span {
+  color: #8b8170;
+  font-size: 8px;
+}
+
+.quote-badge {
+  border-radius: 4px;
+  padding: 1px 4px;
+  color: #6e5a32 !important;
+  background: #f2e9d6;
+}
+
+.reading-note-list p {
+  margin: 7px 0 0;
+  color: #46534c;
+  font-size: 11px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+}
+
+.reading-note-list .delete-icon {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+}
+
 .borderless {
   border: 0;
 }

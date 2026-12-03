@@ -1,4 +1,4 @@
-# 数据模型 v1
+# 数据模型 v2
 
 业务主数据保存在浏览器 IndexedDB 数据库 `hlee-personal-workbench` 中。
 
@@ -24,6 +24,7 @@
 | 健身 | `fitnessPlans`、`exercises`、`fitnessSessions`、`workoutSets`、`bodyMetrics` |
 | 饮食 | `recipes`、`mealEntries`、`groceryItems`、`waterLogs` |
 | 游戏 | `games`、`gameSessions` |
+| 阅读 | `readingBooks`、`readingProgress`、`readingNotes` |
 | 应用 | `settings`、`appMeta` |
 
 ## 关系原则
@@ -32,6 +33,7 @@
 - 会议行动项使用 `meetingId` 关联会议，并可通过 `todayItemId` 关联今日事项。
 - 训练动作组通过 `sessionId` 关联训练记录。
 - 游玩记录通过 `gameId` 关联游戏。
+- 阅读进度日志和读书笔记通过 `bookId` 关联书籍。
 - 饮食餐次可关联本地食谱。
 
 日期型字段使用 `YYYY-MM-DD`，时间点使用 ISO 字符串，避免本地时区造成跨日错误。

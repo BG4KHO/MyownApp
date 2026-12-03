@@ -34,7 +34,7 @@ describe("backup and restore", () => {
     const backup = await createBackup();
 
     expect(backup.format).toBe("hlee-personal-workbench-backup");
-    expect(backup.schemaVersion).toBe(1);
+    expect(backup.schemaVersion).toBe(2);
     expect(backup.data.inbox).toHaveLength(1);
     expect(backup.data.contentItems).toHaveLength(1);
     expect(backup.data.games).toHaveLength(1);
@@ -64,6 +64,22 @@ describe("backup and restore", () => {
       restoreBackup(future as unknown as typeof backup),
     ).rejects.toThrow("备份版本高于当前应用支持版本");
     expect(await db.inbox.count()).toBe(1);
+  });
+
+  it("accepts a version 1 backup by adding empty reading tables", async () => {
+    const backup = (await createBackup()) as unknown as {
+      schemaVersion: number;
+      data: Record<string, unknown[]>;
+    };
+    backup.schemaVersion = 1;
+    delete backup.data.readingBooks;
+    delete backup.data.readingProgress;
+    delete backup.data.readingNotes;
+
+    const parsed = parseBackup(JSON.stringify(backup));
+    expect(parsed.data.readingBooks).toEqual([]);
+    expect(parsed.data.readingProgress).toEqual([]);
+    expect(parsed.data.readingNotes).toEqual([]);
   });
 });
 

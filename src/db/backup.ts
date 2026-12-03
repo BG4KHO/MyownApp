@@ -2,7 +2,7 @@ import { z } from "zod";
 import { allTableNames, db, type WorkbenchDatabase } from "./database";
 
 export const BACKUP_FORMAT = "hlee-personal-workbench-backup";
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 export const APP_VERSION = "0.1.0";
 
 const tableSchema = z.array(z.object({ id: z.string() }).passthrough());
@@ -73,6 +73,14 @@ export function parseBackup(raw: string) {
     parsed = JSON.parse(raw);
   } catch {
     throw new Error("备份文件不是有效的 JSON");
+  }
+  if (parsed && typeof parsed === "object") {
+    const candidate = parsed as { schemaVersion?: number; data?: Record<string, unknown[]> };
+    if (candidate.schemaVersion === 1 && candidate.data) {
+      candidate.data.readingBooks ??= [];
+      candidate.data.readingProgress ??= [];
+      candidate.data.readingNotes ??= [];
+    }
   }
   const result = backupSchema.safeParse(parsed);
   if (!result.success) throw new Error("备份文件格式不合法");

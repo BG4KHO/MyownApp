@@ -21,6 +21,9 @@ import type {
   GroceryItem,
   InboxNote,
   MealEntry,
+  ReadingBook,
+  ReadingNote,
+  ReadingProgressEntry,
   Recipe,
   TodayItem,
   WaterLog,
@@ -53,6 +56,9 @@ export class WorkbenchDatabase extends Dexie {
   waterLogs!: EntityTable<WaterLog, "id">;
   games!: EntityTable<Game, "id">;
   gameSessions!: EntityTable<GameSession, "id">;
+  readingBooks!: EntityTable<ReadingBook, "id">;
+  readingProgress!: EntityTable<ReadingProgressEntry, "id">;
+  readingNotes!: EntityTable<ReadingNote, "id">;
   settings!: EntityTable<AppSettings, "id">;
   appMeta!: EntityTable<AppMeta, "id">;
 
@@ -89,6 +95,11 @@ export class WorkbenchDatabase extends Dexie {
       gameSessions: "id, gameId, playedAt, deletedAt",
       settings: "id, updatedAt",
       appMeta: "id, updatedAt",
+    });
+    this.version(2).stores({
+      readingBooks: "id, status, updatedAt, deletedAt",
+      readingProgress: "id, bookId, date, deletedAt",
+      readingNotes: "id, bookId, createdAt, deletedAt",
     });
   }
 }
@@ -163,6 +174,9 @@ export const allTableNames = [
   "waterLogs",
   "games",
   "gameSessions",
+  "readingBooks",
+  "readingProgress",
+  "readingNotes",
   "settings",
   "appMeta",
 ] as const;

@@ -18,7 +18,7 @@ describe("application shell", () => {
   it("renders all nine navigation destinations", () => {
     renderRoute();
     const navigation = screen.getByRole("navigation", { name: "主导航" });
-    expect(navigation.querySelectorAll("a")).toHaveLength(9);
+    expect(navigation.querySelectorAll("a")).toHaveLength(10);
     expect(screen.getByRole("link", { name: /数据与设置/ })).toHaveAttribute(
       "href",
       "/data",

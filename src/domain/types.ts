@@ -246,6 +246,37 @@ export interface GameSession extends BaseRecord {
   notes: string;
 }
 
+export type ReadingStatus = "want" | "reading" | "finished" | "paused";
+
+export interface ReadingBook extends BaseRecord {
+  title: string;
+  author: string;
+  category: string;
+  status: ReadingStatus;
+  totalPages: number;
+  currentPage: number;
+  startedAt?: DateKey | null;
+  finishedAt?: DateKey | null;
+  rating?: number | null;
+  review: string;
+}
+
+export interface ReadingProgressEntry extends BaseRecord {
+  bookId: ID;
+  date: DateKey;
+  fromPage: number;
+  toPage: number;
+  minutes: number;
+  note: string;
+}
+
+export interface ReadingNote extends BaseRecord {
+  bookId: ID;
+  page?: number | null;
+  content: string;
+  quote: boolean;
+}
+
 export interface AppSettings extends BaseRecord {
   weekStartsOn: 0 | 1;
   theme: "light" | "dark";
@@ -287,6 +318,9 @@ export type DomainRecord =
   | WaterLog
   | Game
   | GameSession
+  | ReadingBook
+  | ReadingProgressEntry
+  | ReadingNote
   | AppSettings
   | AppMeta;
 

@@ -8,6 +8,7 @@ import { ConsultingPage } from "../features/consulting/ConsultingPage";
 import { FitnessPage } from "../features/fitness/FitnessPage";
 import { DietPage } from "../features/diet/DietPage";
 import { GamesPage } from "../features/games/GamesPage";
+import { ReadingPage } from "../features/reading/ReadingPage";
 import { DataPage } from "../features/data/DataPage";
 
 export function AppRoutes() {
@@ -22,6 +23,7 @@ export function AppRoutes() {
         <Route path="fitness" element={<FitnessPage />} />
         <Route path="diet" element={<DietPage />} />
         <Route path="games" element={<GamesPage />} />
+        <Route path="reading" element={<ReadingPage />} />
         <Route path="data" element={<DataPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

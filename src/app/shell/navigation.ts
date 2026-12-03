@@ -13,5 +13,6 @@ export const navigationItems: NavigationItem[] = [
   { to: "/fitness", label: "健身计划", shortLabel: "健身" },
   { to: "/diet", label: "饮食计划", shortLabel: "饮食" },
   { to: "/games", label: "游戏娱乐", shortLabel: "游戏" },
+  { to: "/reading", label: "阅读", shortLabel: "阅读" },
   { to: "/data", label: "数据与设置", shortLabel: "数据" },
 ];

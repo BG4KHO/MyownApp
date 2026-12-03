@@ -199,5 +199,33 @@ export async function searchAll(
     }
   }
 
+  const books = await db.readingBooks.toArray();
+  for (const book of books) {
+    if (visible(book) && matches(book.title, book.author, book.category, book.review)) {
+      results.push({
+        id: book.id,
+        module: "阅读",
+        title: book.title,
+        subtitle: `${book.author || "未知作者"} · ${book.status}`,
+        path: "/reading",
+        archived: Boolean(book.archivedAt),
+      });
+    }
+  }
+  const readingNotes = await db.readingNotes.toArray();
+  for (const note of readingNotes) {
+    if (visible(note) && matches(note.content)) {
+      const book = books.find((item) => item.id === note.bookId);
+      results.push({
+        id: note.id,
+        module: "阅读",
+        title: `读书笔记 · ${book?.title ?? "未知书籍"}`,
+        subtitle: note.page ? `第 ${note.page} 页` : note.content.slice(0, 50),
+        path: "/reading",
+        archived: Boolean(note.archivedAt),
+      });
+    }
+  }
+
   return results.slice(0, 100);
 }

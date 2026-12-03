@@ -91,6 +91,16 @@ export function HomePage() {
     [],
     null,
   );
+  const readingSummary = useLiveQuery(
+    async () => {
+      const item = (await db.readingBooks.toArray())
+        .filter((row) => !row.deletedAt)
+        .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
+      return item ? { id: item.id, title: item.title } : null;
+    },
+    [],
+    null,
+  );
   const focusItems =
     todayItems
       ?.filter((item) => item.priority === "focus" && !item.completedAt)
@@ -221,6 +231,11 @@ export function HomePage() {
                   ? `/games?game=${encodeURIComponent(gameSummary.id)}`
                   : "/games",
                 detail: gameSummary?.title ?? "尚未标记下次要继续玩的游戏",
+              },
+              {
+                name: "阅读",
+                to: "/reading",
+                detail: readingSummary?.title ?? "尚未添加书籍",
               },
             ].map((module) => (
               <Link className="summary-card" key={module.name} to={module.to}>

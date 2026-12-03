@@ -31,6 +31,7 @@ test("desktop shell loads every page without external requests", async ({
     ["健身计划", "健身计划"],
     ["饮食计划", "饮食计划"],
     ["游戏娱乐", "游戏娱乐"],
+    ["阅读", "阅读"],
     ["数据与设置", "数据与设置"],
   ] as const;
 

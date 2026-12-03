@@ -91,6 +91,9 @@ export const repositories = {
   waterLogs: createRepository(db.waterLogs),
   games: createRepository(db.games),
   gameSessions: createRepository(db.gameSessions),
+  readingBooks: createRepository(db.readingBooks),
+  readingProgress: createRepository(db.readingProgress),
+  readingNotes: createRepository(db.readingNotes),
   settings: createRepository(db.settings),
   appMeta: createRepository(db.appMeta),
 };

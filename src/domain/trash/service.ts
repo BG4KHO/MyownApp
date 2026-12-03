@@ -33,6 +33,9 @@ const labels: Record<string, string> = {
   waterLogs: "饮水记录",
   games: "游戏",
   gameSessions: "游玩记录",
+  readingBooks: "阅读书籍",
+  readingProgress: "阅读进度",
+  readingNotes: "读书笔记",
 };
 
 function recordTitle(record: Record<string, unknown>) {
