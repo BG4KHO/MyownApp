@@ -1,0 +1,224 @@
+import { db, type WorkbenchDatabase } from "../../db/database";
+import { createTodayItemDraft } from "../today/service";
+import {
+  baseRecord,
+  nowIso,
+  type ConsultingClient,
+  type ConsultingDeliverable,
+  type ConsultingEngagement,
+  type ConsultingFollowUp,
+  type ConsultingMeeting,
+  type ConsultingTimeEntry,
+} from "../types";
+
+export async function createConsultingClient(
+  input: Pick<ConsultingClient, "name"> &
+    Partial<Pick<ConsultingClient, "contact" | "notes">>,
+  database: WorkbenchDatabase = db,
+) {
+  const client: ConsultingClient = {
+    ...baseRecord(),
+    name: input.name.trim(),
+    contact: input.contact ?? "",
+    notes: input.notes ?? "",
+    status: "active",
+  };
+  await database.consultingClients.add(client);
+  return client;
+}
+
+export async function createConsultingEngagement(
+  clientId: string,
+  input: Pick<ConsultingEngagement, "name"> &
+    Partial<
+      Pick<
+        ConsultingEngagement,
+        "stage" | "startDate" | "endDate" | "nextAction" | "paymentStatus"
+      >
+    >,
+  database: WorkbenchDatabase = db,
+) {
+  const engagement: ConsultingEngagement = {
+    ...baseRecord(),
+    clientId,
+    name: input.name.trim(),
+    stage: input.stage ?? "active",
+    startDate: input.startDate ?? null,
+    endDate: input.endDate ?? null,
+    nextAction: input.nextAction ?? "",
+    paymentStatus: input.paymentStatus ?? "pending",
+  };
+  await database.consultingEngagements.add(engagement);
+  return engagement;
+}
+
+export async function updateConsultingEngagement(
+  id: string,
+  changes: Partial<ConsultingEngagement>,
+  database: WorkbenchDatabase = db,
+) {
+  const current = await database.consultingEngagements.get(id);
+  if (!current) throw new Error("咨询项目不存在");
+  const updated = { ...current, ...changes, id, updatedAt: nowIso() };
+  await database.consultingEngagements.put(updated);
+  return updated;
+}
+
+export async function createConsultingMeeting(
+  engagementId: string,
+  input: Pick<ConsultingMeeting, "title" | "meetingDate"> &
+    Partial<Pick<ConsultingMeeting, "participants" | "notes" | "decisions">>,
+  database: WorkbenchDatabase = db,
+) {
+  const meeting: ConsultingMeeting = {
+    ...baseRecord(),
+    engagementId,
+    title: input.title.trim(),
+    meetingDate: input.meetingDate,
+    participants: input.participants ?? "",
+    notes: input.notes ?? "",
+    decisions: input.decisions ?? "",
+  };
+  await database.consultingMeetings.add(meeting);
+  return meeting;
+}
+
+export async function updateConsultingMeeting(
+  id: string,
+  changes: Partial<ConsultingMeeting>,
+  database: WorkbenchDatabase = db,
+) {
+  const current = await database.consultingMeetings.get(id);
+  if (!current) throw new Error("会议记录不存在");
+  const updated = { ...current, ...changes, id, updatedAt: nowIso() };
+  await database.consultingMeetings.put(updated);
+  return updated;
+}
+
+export async function createConsultingDeliverable(
+  engagementId: string,
+  title: string,
+  dueDate?: string | null,
+  database: WorkbenchDatabase = db,
+) {
+  const deliverable: ConsultingDeliverable = {
+    ...baseRecord(),
+    engagementId,
+    title: title.trim(),
+    status: "planned",
+    dueDate: dueDate ?? null,
+  };
+  await database.consultingDeliverables.add(deliverable);
+  return deliverable;
+}
+
+export async function updateConsultingDeliverable(
+  id: string,
+  changes: Partial<ConsultingDeliverable>,
+  database: WorkbenchDatabase = db,
+) {
+  const current = await database.consultingDeliverables.get(id);
+  if (!current) throw new Error("交付物不存在");
+  const updated = { ...current, ...changes, id, updatedAt: nowIso() };
+  await database.consultingDeliverables.put(updated);
+  return updated;
+}
+
+export async function createConsultingFollowUp(
+  engagementId: string,
+  input: Pick<ConsultingFollowUp, "title"> &
+    Partial<Pick<ConsultingFollowUp, "meetingId" | "dueDate">>,
+  database: WorkbenchDatabase = db,
+) {
+  const followUp: ConsultingFollowUp = {
+    ...baseRecord(),
+    engagementId,
+    meetingId: input.meetingId ?? null,
+    title: input.title.trim(),
+    dueDate: input.dueDate ?? null,
+    completedAt: null,
+    todayItemId: null,
+  };
+  await database.consultingFollowUps.add(followUp);
+  return followUp;
+}
+
+export async function addFollowUpToToday(
+  id: string,
+  date: string,
+  database: WorkbenchDatabase = db,
+) {
+  return database.transaction(
+    "rw",
+    database.consultingFollowUps,
+    database.todayItems,
+    async () => {
+      const followUp = await database.consultingFollowUps.get(id);
+      if (!followUp) throw new Error("跟进事项不存在");
+      if (followUp.todayItemId) {
+        const existing = await database.todayItems.get(followUp.todayItemId);
+        if (existing && !existing.deletedAt) return existing;
+      }
+      const item = createTodayItemDraft(date, { title: followUp.title });
+      item.sourceKind = "consulting";
+      item.sourceId = followUp.id;
+      item.sourceLabel = "咨询跟进";
+      await database.todayItems.add(item);
+      await database.consultingFollowUps.put({
+        ...followUp,
+        todayItemId: item.id,
+        updatedAt: nowIso(),
+      });
+      return item;
+    },
+  );
+}
+
+export async function completeConsultingFollowUp(
+  id: string,
+  complete: boolean,
+  database: WorkbenchDatabase = db,
+) {
+  return database.transaction(
+    "rw",
+    database.consultingFollowUps,
+    database.todayItems,
+    async () => {
+      const followUp = await database.consultingFollowUps.get(id);
+      if (!followUp) throw new Error("跟进事项不存在");
+      const completedAt = complete ? nowIso() : null;
+      await database.consultingFollowUps.put({
+        ...followUp,
+        completedAt,
+        updatedAt: nowIso(),
+      });
+      if (followUp.todayItemId) {
+        const item = await database.todayItems.get(followUp.todayItemId);
+        if (item) {
+          await database.todayItems.put({
+            ...item,
+            completedAt,
+            updatedAt: nowIso(),
+          });
+        }
+      }
+    },
+  );
+}
+
+export async function createConsultingTimeEntry(
+  engagementId: string,
+  input: Pick<ConsultingTimeEntry, "date" | "minutes"> &
+    Partial<Pick<ConsultingTimeEntry, "note">>,
+  database: WorkbenchDatabase = db,
+) {
+  const entry: ConsultingTimeEntry = {
+    ...baseRecord(),
+    engagementId,
+    date: input.date,
+    minutes: input.minutes,
+    note: input.note ?? "",
+  };
+  await database.consultingTimeEntries.add(entry);
+  return entry;
+}
