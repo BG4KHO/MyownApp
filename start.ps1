@@ -1,5 +1,6 @@
 param(
-    [switch]$NoOpen
+    [switch]$NoOpen,
+    [switch]$ForceStatic
 )
 
 $ErrorActionPreference = "Stop"
@@ -8,6 +9,8 @@ $projectRoot = Split-Path -Parent $PSCommandPath
 Set-Location $projectRoot
 $url = "http://127.0.0.1:5173"
 $logPath = Join-Path $projectRoot "startup.log"
+$distRoot = [System.IO.Path]::GetFullPath((Join-Path $projectRoot "dist"))
+$distIndex = Join-Path $distRoot "index.html"
 
 function Test-LocalPort {
     $client = New-Object System.Net.Sockets.TcpClient
@@ -42,6 +45,115 @@ function Open-Workbench {
     }
 }
 
+function Get-ContentType {
+    param([string]$Path)
+    switch ([System.IO.Path]::GetExtension($Path).ToLowerInvariant()) {
+        ".html" { return "text/html; charset=utf-8" }
+        ".js" { return "text/javascript; charset=utf-8" }
+        ".css" { return "text/css; charset=utf-8" }
+        ".json" { return "application/json; charset=utf-8" }
+        ".svg" { return "image/svg+xml" }
+        ".png" { return "image/png" }
+        ".ico" { return "image/x-icon" }
+        ".woff2" { return "font/woff2" }
+        default { return "application/octet-stream" }
+    }
+}
+
+function Start-StaticWorkbench {
+    $address = [System.Net.IPAddress]::Loopback
+    $listener = [System.Net.Sockets.TcpListener]::new($address, 5173)
+    $listener.Start()
+    Add-Content -LiteralPath $logPath -Encoding UTF8 -Value "Mode: built static files"
+    Write-Host "Serving built files from $distRoot"
+    Open-Workbench
+    try {
+        while ($true) {
+            $client = $listener.AcceptTcpClient()
+            try {
+                $stream = $client.GetStream()
+                $reader = [System.IO.StreamReader]::new(
+                    $stream,
+                    [System.Text.Encoding]::ASCII,
+                    $false,
+                    1024,
+                    $true
+                )
+                $requestLine = $reader.ReadLine()
+                while ($reader.ReadLine()) {
+                    # Consume request headers.
+                }
+                if (-not $requestLine) {
+                    continue
+                }
+                $parts = $requestLine.Split(" ")
+                $method = $parts[0]
+                $requestPath = [System.Uri]::UnescapeDataString(
+                    ($parts[1] -split "\?")[0]
+                ).TrimStart("/")
+                if (-not $requestPath) {
+                    $requestPath = "index.html"
+                }
+                $candidate = [System.IO.Path]::GetFullPath(
+                    (Join-Path $distRoot $requestPath)
+                )
+                $insideDist = $candidate.StartsWith(
+                    $distRoot,
+                    [System.StringComparison]::OrdinalIgnoreCase
+                )
+                if (-not $insideDist) {
+                    $candidate = $distIndex
+                }
+                elseif (-not (Test-Path -LiteralPath $candidate -PathType Leaf)) {
+                    if ([System.IO.Path]::HasExtension($requestPath)) {
+                        $candidate = $null
+                    }
+                    else {
+                        $candidate = $distIndex
+                    }
+                }
+
+                if ($null -eq $candidate) {
+                    $body = [System.Text.Encoding]::UTF8.GetBytes("Not Found")
+                    $status = "HTTP/1.1 404 Not Found"
+                    $contentType = "text/plain; charset=utf-8"
+                }
+                else {
+                    $body = [System.IO.File]::ReadAllBytes($candidate)
+                    $status = "HTTP/1.1 200 OK"
+                    $contentType = Get-ContentType $candidate
+                }
+
+                $headers = @(
+                    $status
+                    "Content-Type: $contentType"
+                    "Content-Length: $($body.Length)"
+                    "Cache-Control: no-cache"
+                    "Connection: close"
+                    "X-Content-Type-Options: nosniff"
+                    ""
+                    ""
+                ) -join "`r`n"
+                $headerBytes = [System.Text.Encoding]::ASCII.GetBytes($headers)
+                $stream.Write($headerBytes, 0, $headerBytes.Length)
+                if ($method -ne "HEAD") {
+                    $stream.Write($body, 0, $body.Length)
+                }
+                $stream.Flush()
+            }
+            catch {
+                Add-Content -LiteralPath $logPath -Encoding UTF8 -Value $_.Exception.Message
+            }
+            finally {
+                $client.Close()
+            }
+        }
+    }
+    finally {
+        $listener.Stop()
+    }
+}
+
 Set-Content -LiteralPath $logPath -Encoding UTF8 -Value @(
     "Started: $(Get-Date -Format o)"
     "Project: $projectRoot"
@@ -63,15 +175,18 @@ if (-not $nodePath) {
     }
 }
 
-if (-not $nodePath) {
-    $message = "Node.js was not found. Install Node.js 20 or newer."
-    Add-Content -LiteralPath $logPath -Encoding UTF8 -Value $message
-    throw $message
+if ($ForceStatic) {
+    $nodePath = $null
 }
 
 $vitePath = Join-Path $projectRoot "node_modules\vite\bin\vite.js"
-if (-not (Test-Path -LiteralPath $vitePath)) {
-    $message = "Dependencies are missing. Run npm install first."
+
+if (-not $nodePath -or -not (Test-Path -LiteralPath $vitePath)) {
+    if (Test-Path -LiteralPath $distIndex) {
+        Start-StaticWorkbench
+        exit 0
+    }
+    $message = "Neither Node dependencies nor a built dist folder were found."
     Add-Content -LiteralPath $logPath -Encoding UTF8 -Value $message
     throw $message
 }
