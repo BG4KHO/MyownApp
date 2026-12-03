@@ -22,7 +22,10 @@ test("interface style can switch between liquid, notion and brutalism", async ({
     (element) => getComputedStyle(element).borderRadius,
   );
   expect(notionRadius).toBe("0px");
-  await page.getByLabel("主题").selectOption("dark");
+  const themeChoice = page
+    .locator(".interface-settings-card")
+    .getByRole("group", { name: "界面主题" });
+  await themeChoice.getByRole("button", { name: "深色" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(page.locator("html")).toHaveAttribute(
     "data-interface-style",
@@ -36,6 +39,10 @@ test("interface style can switch between liquid, notion and brutalism", async ({
   );
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(notion).toHaveAttribute("aria-pressed", "true");
+  const overviewBackground = await page
+    .locator(".count-grid")
+    .evaluate((element) => getComputedStyle(element).backgroundColor);
+  expect(overviewBackground).toBe("rgba(0, 0, 0, 0)");
 
   await brutalism.click();
   await expect(page.locator("html")).toHaveAttribute(
@@ -53,4 +60,14 @@ test("interface style can switch between liquid, notion and brutalism", async ({
     "data-interface-style",
     "liquid",
   );
+  const darkThemeButton = page
+    .locator(".interface-settings-card")
+    .getByRole("button", { name: "深色" });
+  await expect(darkThemeButton).toHaveAttribute("aria-pressed", "true");
+  const darkButtonColors = await darkThemeButton.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return { color: style.color, background: style.backgroundColor };
+  });
+  expect(darkButtonColors.color).toBe("rgb(255, 255, 255)");
+  expect(darkButtonColors.background).toBe("rgb(10, 132, 255)");
 });

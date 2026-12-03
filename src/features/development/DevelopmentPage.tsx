@@ -17,6 +17,7 @@ import {
   deleteDevProject,
   devStatuses,
   issueKindLabel,
+  issuePriorityLabel,
   issueTimerMs,
   pauseIssueTimer,
   startIssueTimer,
@@ -469,7 +470,7 @@ export function DevelopmentPage() {
                       <td>
                         {devStatuses.find((status) => status.id === issue.status)?.label}
                       </td>
-                      <td>{issue.priority}</td>
+                      <td>{issuePriorityLabel(issue.priority)}</td>
                       <td>{formatDuration(issueTimerMs(issue))}</td>
                     </tr>
                   ))}

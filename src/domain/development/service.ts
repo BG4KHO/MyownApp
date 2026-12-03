@@ -17,6 +17,16 @@ export const devStatuses: Array<{ id: DevIssueStatus; label: string }> = [
   { id: "done", label: "已完成" },
 ];
 
+export const issuePriorityLabels: Record<DevIssue["priority"], string> = {
+  low: "低",
+  medium: "中",
+  high: "高",
+};
+
+export function issuePriorityLabel(priority: DevIssue["priority"]) {
+  return issuePriorityLabels[priority];
+}
+
 export async function createDevProject(
   input: Pick<DevProject, "name"> &
     Partial<Pick<DevProject, "description" | "localPath">>,

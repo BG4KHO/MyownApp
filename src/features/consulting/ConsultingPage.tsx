@@ -13,15 +13,21 @@ import {
   createConsultingTimeEntry,
   deleteConsultingClient,
   deleteConsultingDeliverable,
+  deleteConsultingEngagement,
   deleteConsultingFollowUp,
   deleteConsultingMeeting,
   deleteConsultingTimeEntry,
   updateConsultingDeliverable,
+  updateConsultingClient,
   updateConsultingEngagement,
   updateConsultingMeeting,
 } from "../../domain/consulting/service";
 import { dateKeyFromDate } from "../../domain/dates";
-import type { ConsultingEngagement, ConsultingMeeting } from "../../domain/types";
+import type {
+  ConsultingClient,
+  ConsultingEngagement,
+  ConsultingMeeting,
+} from "../../domain/types";
 import { useAutoSave } from "../../shared/hooks/useAutoSave";
 import { Drawer } from "../../shared/components/Drawer";
 import { DeleteAction } from "../../shared/components/DeleteAction";
@@ -139,9 +145,17 @@ export function ConsultingPage() {
   const [deliverableModal, setDeliverableModal] = useState(false);
   const [timeModal, setTimeModal] = useState(false);
   const [selectedMeeting, setSelectedMeeting] = useState<ConsultingMeeting | null>(null);
+  const [editingClientId, setEditingClientId] = useState<string | null>(null);
+  const [editingEngagementId, setEditingEngagementId] = useState<string | null>(null);
   const [clientName, setClientName] = useState("");
   const [clientContact, setClientContact] = useState("");
+  const [clientNotes, setClientNotes] = useState("");
   const [engagementName, setEngagementName] = useState("");
+  const [engagementStage, setEngagementStage] =
+    useState<ConsultingEngagement["stage"]>("active");
+  const [engagementPayment, setEngagementPayment] =
+    useState<ConsultingEngagement["paymentStatus"]>("pending");
+  const [engagementNextAction, setEngagementNextAction] = useState("");
   const [meetingTitle, setMeetingTitle] = useState("");
   const [meetingNotes, setMeetingNotes] = useState("");
   const [followUpTitle, setFollowUpTitle] = useState("");
@@ -275,28 +289,91 @@ export function ConsultingPage() {
 
   const createClient = async () => {
     if (!clientName.trim()) return;
-    const client = await createConsultingClient({
-      name: clientName,
-      contact: clientContact,
-    });
-    setClientId(client.id);
-    setEngagementId("");
+    const client = editingClientId
+      ? await updateConsultingClient(editingClientId, {
+          name: clientName,
+          contact: clientContact,
+          notes: clientNotes,
+        })
+      : await createConsultingClient({
+          name: clientName,
+          contact: clientContact,
+          notes: clientNotes,
+        });
+    if (!editingClientId) {
+      setClientId(client.id);
+      setEngagementId("");
+    }
     setClientModal(false);
+    setEditingClientId(null);
     setClientName("");
     setClientContact("");
-    notify({ message: "客户已创建" });
+    setClientNotes("");
+    notify({ message: editingClientId ? "客户已更新" : "客户已创建" });
   };
 
   const createEngagement = async () => {
     if (!activeClientId || !engagementName.trim()) return;
-    const created = await createConsultingEngagement(activeClientId, {
-      name: engagementName,
-      startDate: dateKeyFromDate(new Date()),
-    });
-    setEngagementId(created.id);
+    if (editingEngagementId) {
+      await updateConsultingEngagement(editingEngagementId, {
+        name: engagementName,
+        stage: engagementStage,
+        paymentStatus: engagementPayment,
+        nextAction: engagementNextAction,
+      });
+    } else {
+      const created = await createConsultingEngagement(activeClientId, {
+        name: engagementName,
+        stage: engagementStage,
+        paymentStatus: engagementPayment,
+        nextAction: engagementNextAction,
+        startDate: dateKeyFromDate(new Date()),
+      });
+      setEngagementId(created.id);
+    }
     setEngagementModal(false);
+    setEditingEngagementId(null);
     setEngagementName("");
-    notify({ message: "咨询项目已创建" });
+    setEngagementStage("active");
+    setEngagementPayment("pending");
+    setEngagementNextAction("");
+    notify({
+      message: editingEngagementId ? "咨询项目已更新" : "咨询项目已创建",
+    });
+  };
+
+  const openClientCreate = () => {
+    setEditingClientId(null);
+    setClientName("");
+    setClientContact("");
+    setClientNotes("");
+    setClientModal(true);
+  };
+
+  const openClientEdit = (client: ConsultingClient) => {
+    setEditingClientId(client.id);
+    setClientName(client.name);
+    setClientContact(client.contact);
+    setClientNotes(client.notes);
+    setClientModal(true);
+  };
+
+  const openEngagementCreate = () => {
+    setEditingEngagementId(null);
+    setEngagementName("");
+    setEngagementStage("active");
+    setEngagementPayment("pending");
+    setEngagementNextAction("");
+    setEngagementModal(true);
+  };
+
+  const openEngagementEdit = (item: ConsultingEngagement) => {
+    setEditingEngagementId(item.id);
+    setEngagementName(item.name);
+    setEngagementStage(item.stage);
+    setEngagementPayment(item.paymentStatus);
+    setEngagementNextAction(item.nextAction);
+    setEngagementModal(true);
   };
 
   const createMeeting = async () => {
@@ -324,14 +401,14 @@ export function ConsultingPage() {
         title="咨询工作"
         description="把客户沟通、决策、交付和下一步行动连成一条持续的线索。"
         actions={
-          <div className="inline-actions">
-            <button className="quiet-button" onClick={() => setClientModal(true)}>
+          <div className="inline-actions consulting-header-actions">
+            <button className="quiet-button" onClick={openClientCreate}>
               新建客户
             </button>
             <button
               className="primary-button"
               disabled={!activeClientId}
-              onClick={() => setEngagementModal(true)}
+              onClick={openEngagementCreate}
             >
               新建咨询项目
             </button>
@@ -344,7 +421,7 @@ export function ConsultingPage() {
           title="还没有客户"
           description="建立客户和咨询项目后，从这里管理会议、交付和跟进。"
           action={
-            <button className="primary-button" onClick={() => setClientModal(true)}>
+            <button className="primary-button" onClick={openClientCreate}>
               创建第一个客户
             </button>
           }
@@ -365,6 +442,14 @@ export function ConsultingPage() {
                 >
                   <strong>{client.name}</strong>
                   <small>{client.contact || "未填写联系方式"}</small>
+                </button>
+                <button
+                  aria-label={`修改客户${client.name}`}
+                  className="icon-button row-icon-button"
+                  onClick={() => openClientEdit(client)}
+                  type="button"
+                >
+                  ✎
                 </button>
                 <DeleteAction
                   compact
@@ -390,7 +475,7 @@ export function ConsultingPage() {
                 action={
                   <button
                     className="primary-button"
-                    onClick={() => setEngagementModal(true)}
+                    onClick={openEngagementCreate}
                   >
                     新建咨询项目
                   </button>
@@ -401,21 +486,48 @@ export function ConsultingPage() {
                 <div className="engagement-bar">
                   <div className="engagement-grid" aria-label="咨询项目列表">
                     {engagements.map((item) => (
-                      <button
-                        aria-pressed={item.id === activeEngagementId}
+                      <div
                         className={`engagement-card${
                           item.id === activeEngagementId ? " active" : ""
                         }`}
                         key={item.id}
-                        onClick={() => setEngagementId(item.id)}
-                        type="button"
                       >
-                        <strong>{item.name}</strong>
-                        <span>{engagementStageLabels[item.stage]}</span>
-                        <small>
-                          {item.nextAction || "尚未填写下一步行动"}
-                        </small>
-                      </button>
+                        <button
+                          aria-pressed={item.id === activeEngagementId}
+                          className="engagement-select"
+                          onClick={() => setEngagementId(item.id)}
+                          type="button"
+                        >
+                          <strong>{item.name}</strong>
+                          <span>{engagementStageLabels[item.stage]}</span>
+                          <small>
+                            {item.nextAction || "尚未填写下一步行动"}
+                          </small>
+                        </button>
+                        <div className="engagement-card-actions">
+                          <button
+                            aria-label={`修改咨询项目${item.name}`}
+                            className="icon-button row-icon-button"
+                            onClick={() => openEngagementEdit(item)}
+                            type="button"
+                          >
+                            ✎
+                          </button>
+                          <DeleteAction
+                            compact
+                            description="该项目及其会议、交付、跟进、工时和关联今日事项都会移入回收站。"
+                            targetName={item.name}
+                            onDelete={() =>
+                              deleteConsultingEngagement(item.id)
+                            }
+                            onDeleted={() => {
+                              if (item.id === activeEngagementId) {
+                                setEngagementId("");
+                              }
+                            }}
+                          />
+                        </div>
+                      </div>
                     ))}
                   </div>
                   <span className={`payment-status ${engagement?.paymentStatus}`}>
@@ -640,7 +752,11 @@ export function ConsultingPage() {
         </div>
       )}
 
-      <Modal open={clientModal} title="新建客户" onClose={() => setClientModal(false)}>
+      <Modal
+        open={clientModal}
+        title={editingClientId ? "修改客户" : "新建客户"}
+        onClose={() => setClientModal(false)}
+      >
         <div className="form-grid">
           <label className="field span-2">
             客户名称
@@ -650,23 +766,78 @@ export function ConsultingPage() {
             联系方式
             <input value={clientContact} onChange={(event) => setClientContact(event.target.value)} />
           </label>
+          <label className="field span-2">
+            客户备注
+            <textarea
+              rows={4}
+              value={clientNotes}
+              onChange={(event) => setClientNotes(event.target.value)}
+            />
+          </label>
         </div>
         <div className="modal-actions">
           <button className="quiet-button" onClick={() => setClientModal(false)}>取消</button>
-          <button className="primary-button" disabled={!clientName.trim()} onClick={() => void createClient()}>创建</button>
+          <button className="primary-button" disabled={!clientName.trim()} onClick={() => void createClient()}>
+            {editingClientId ? "保存修改" : "创建"}
+          </button>
         </div>
       </Modal>
 
-      <Modal open={engagementModal} title="新建咨询项目" onClose={() => setEngagementModal(false)}>
+      <Modal
+        open={engagementModal}
+        title={editingEngagementId ? "修改咨询项目" : "新建咨询项目"}
+        onClose={() => setEngagementModal(false)}
+      >
         <div className="form-grid">
           <label className="field span-2">
             项目名称
             <input autoFocus value={engagementName} onChange={(event) => setEngagementName(event.target.value)} />
           </label>
+          <label className="field">
+            项目阶段
+            <select
+              value={engagementStage}
+              onChange={(event) =>
+                setEngagementStage(
+                  event.target.value as ConsultingEngagement["stage"],
+                )
+              }
+            >
+              <option value="discovery">沟通中</option>
+              <option value="active">进行中</option>
+              <option value="delivery">交付中</option>
+              <option value="completed">已完成</option>
+            </select>
+          </label>
+          <label className="field">
+            收款状态
+            <select
+              value={engagementPayment}
+              onChange={(event) =>
+                setEngagementPayment(
+                  event.target.value as ConsultingEngagement["paymentStatus"],
+                )
+              }
+            >
+              <option value="pending">待收款</option>
+              <option value="partial">部分收款</option>
+              <option value="paid">已收款</option>
+            </select>
+          </label>
+          <label className="field span-2">
+            下一步行动
+            <textarea
+              rows={3}
+              value={engagementNextAction}
+              onChange={(event) => setEngagementNextAction(event.target.value)}
+            />
+          </label>
         </div>
         <div className="modal-actions">
           <button className="quiet-button" onClick={() => setEngagementModal(false)}>取消</button>
-          <button className="primary-button" disabled={!engagementName.trim()} onClick={() => void createEngagement()}>创建</button>
+          <button className="primary-button" disabled={!engagementName.trim()} onClick={() => void createEngagement()}>
+            {editingEngagementId ? "保存修改" : "创建"}
+          </button>
         </div>
       </Modal>
 

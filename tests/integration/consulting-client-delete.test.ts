@@ -8,6 +8,7 @@ import {
   createConsultingMeeting,
   createConsultingTimeEntry,
   deleteConsultingClient,
+  deleteConsultingEngagement,
 } from "../../src/domain/consulting/service";
 import { baseRecord } from "../../src/domain/types";
 
@@ -69,5 +70,44 @@ describe("consulting client deletion", () => {
     expect((await db.consultingTimeEntries.get(time.id))?.deletedAt).toBeTruthy();
     expect((await db.todayItems.get(today.id))?.deletedAt).toBeTruthy();
     expect((await db.consultingClients.get(retained.id))?.deletedAt).toBeNull();
+  });
+
+  it("deletes a consulting project and its dependent records only", async () => {
+    const client = await createConsultingClient({ name: "保留的客户" });
+    const engagement = await createConsultingEngagement(client.id, {
+      name: "待删除项目",
+    });
+    const meeting = await createConsultingMeeting(engagement.id, {
+      title: "项目会议",
+      meetingDate: "2026-12-03",
+    });
+    const deliverable = await createConsultingDeliverable(
+      engagement.id,
+      "项目交付物",
+    );
+    const followUp = await createConsultingFollowUp(engagement.id, {
+      title: "项目跟进",
+    });
+    const time = await createConsultingTimeEntry(engagement.id, {
+      date: "2026-12-03",
+      minutes: 45,
+    });
+
+    await deleteConsultingEngagement(engagement.id);
+
+    expect(
+      (await db.consultingEngagements.get(engagement.id))?.deletedAt,
+    ).toBeTruthy();
+    expect((await db.consultingMeetings.get(meeting.id))?.deletedAt).toBeTruthy();
+    expect(
+      (await db.consultingDeliverables.get(deliverable.id))?.deletedAt,
+    ).toBeTruthy();
+    expect(
+      (await db.consultingFollowUps.get(followUp.id))?.deletedAt,
+    ).toBeTruthy();
+    expect(
+      (await db.consultingTimeEntries.get(time.id))?.deletedAt,
+    ).toBeTruthy();
+    expect((await db.consultingClients.get(client.id))?.deletedAt).toBeNull();
   });
 });

@@ -46,6 +46,14 @@ test("development project timer creates a persisted work log", async ({
   dialog = page.getByRole("dialog", { name: "新建开发事项" });
   await dialog.getByLabel("事项标题").fill("E2E 计时事项");
   await dialog.getByRole("button", { name: "创建" }).click();
+
+  await page.getByRole("button", { name: "列表" }).click();
+  const issueRow = page.locator(".data-table tbody tr").filter({
+    hasText: "E2E 计时事项",
+  });
+  await expect(issueRow.getByRole("cell").nth(3)).toHaveText("中");
+  await expect(issueRow.getByRole("cell").nth(3)).not.toHaveText("medium");
+  await page.getByRole("button", { name: "看板" }).click();
   await page.getByText("E2E 计时事项").click();
 
   const issueDrawer = page.getByRole("complementary", { name: "E2E 计时事项" });

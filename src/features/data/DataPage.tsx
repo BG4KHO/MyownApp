@@ -152,6 +152,36 @@ export function DataPage() {
               }
               value={settings?.interfaceStyle ?? "liquid"}
             />
+            <div className="appearance-theme-row">
+              <div>
+                <strong>界面主题</strong>
+                <p>选择适合长时间使用的明暗风格。</p>
+              </div>
+              <div
+                aria-label="界面主题"
+                className="theme-choice"
+                role="group"
+              >
+                <button
+                  aria-pressed={settings?.theme !== "dark"}
+                  className={settings?.theme !== "dark" ? "active" : ""}
+                  onClick={() => void updateSetting({ theme: "light" })}
+                  type="button"
+                >
+                  <span aria-hidden="true">☼</span>
+                  浅色
+                </button>
+                <button
+                  aria-pressed={settings?.theme === "dark"}
+                  className={settings?.theme === "dark" ? "active" : ""}
+                  onClick={() => void updateSetting({ theme: "dark" })}
+                  type="button"
+                >
+                  <span aria-hidden="true">◐</span>
+                  深色
+                </button>
+              </div>
+            </div>
           </div>
         </SectionCard>
 
@@ -232,18 +262,6 @@ export function DataPage() {
                 >
                   <option value="1">周一</option>
                   <option value="0">周日</option>
-                </select>
-              </label>
-              <label className="field">
-                主题
-                <select
-                  value={settings.theme}
-                  onChange={(event) =>
-                    void updateSetting({ theme: event.target.value })
-                  }
-                >
-                  <option value="light">浅色</option>
-                  <option value="dark">深色</option>
                 </select>
               </label>
               <label className="field">

@@ -18,6 +18,7 @@ const mealLabels: Record<MealType, string> = {
   dinner: "晚",
   snack: "加",
 };
+const calendarMealTypes: MealType[] = ["breakfast", "lunch", "dinner"];
 
 export function DietCalendar({
   month,
@@ -85,12 +86,23 @@ export function DietCalendar({
               key={`${cell.date ?? "empty"}-${index}`}
             >
               {cell.day ? <span className="calendar-day">{cell.day}</span> : null}
-              {dayMeals.map((meal) => (
-                <div className="calendar-meal" key={meal.id}>
-                  <b>{mealLabels[meal.mealType]}</b>
-                  <span>{meal.title}</span>
-                </div>
-              ))}
+              {dayMeals.length
+                ? calendarMealTypes.map((mealType) => {
+                    const entries = dayMeals.filter(
+                      (meal) => meal.mealType === mealType,
+                    );
+                    return (
+                      <div
+                        aria-label={`${cell.date ?? ""} ${mealLabels[mealType]}餐`}
+                        className={`calendar-meal${entries.length ? "" : " empty"}`}
+                        key={mealType}
+                      >
+                        <b>{mealLabels[mealType]}</b>
+                        <span>{entries.map((meal) => meal.title).join(" / ")}</span>
+                      </div>
+                    );
+                  })
+                : null}
               {water ? <small className="calendar-water">饮水 {water} ml</small> : null}
             </div>
           );

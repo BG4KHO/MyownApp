@@ -47,12 +47,29 @@ test("diet calendar shows daily meals", async ({ page }) => {
     ].join("-");
   });
   await page
-    .getByRole("button", { name: `${today} 早餐 添加餐食` })
+    .getByRole("button", { name: `${today} 午餐 添加餐食` })
     .click();
   const dialog = page.getByRole("dialog", { name: "添加餐食" });
-  await dialog.getByLabel("餐食内容").fill("E2E 日历早餐");
+  await dialog.getByLabel("餐食内容").fill("E2E 日历午餐");
   await dialog.getByRole("button", { name: "保存" }).click();
 
   await page.getByRole("button", { name: "饮食日历" }).click();
-  await expect(page.getByText("E2E 日历早餐")).toBeVisible();
+  await expect(page.getByText("E2E 日历午餐")).toBeVisible();
+  const todayCell = page.locator(".calendar-cell.today");
+  const mealRows = todayCell.locator(".calendar-meal");
+  await expect(mealRows).toHaveCount(3);
+  await expect(mealRows.nth(0)).toContainText("早");
+  await expect(mealRows.nth(0)).not.toContainText("E2E 日历午餐");
+  await expect(mealRows.nth(1)).toContainText("午");
+  await expect(mealRows.nth(1)).toContainText("E2E 日历午餐");
+  await expect(mealRows.nth(2)).toContainText("晚");
+  await expect(mealRows.nth(2)).not.toContainText("E2E 日历午餐");
+  const emptyDayCell = page
+    .locator(".calendar-cell:not(.today):not(.empty)")
+    .filter({ hasNot: page.locator(".calendar-meal") })
+    .first();
+  await expect(emptyDayCell).toBeVisible();
+  await expect(emptyDayCell).not.toContainText("早");
+  await expect(emptyDayCell).not.toContainText("午");
+  await expect(emptyDayCell).not.toContainText("晚");
 });
