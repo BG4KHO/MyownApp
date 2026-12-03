@@ -247,6 +247,7 @@ export interface GameSession extends BaseRecord {
 }
 
 export type ReadingStatus = "want" | "reading" | "finished" | "paused";
+export type InterfaceStyle = "liquid" | "notion" | "brutalism";
 
 export interface ReadingBook extends BaseRecord {
   title: string;
@@ -278,6 +279,8 @@ export interface ReadingNote extends BaseRecord {
 }
 
 export interface AppSettings extends BaseRecord {
+  workspaceName?: string;
+  interfaceStyle?: InterfaceStyle;
   weekStartsOn: 0 | 1;
   theme: "light" | "dark";
   density: "comfortable" | "compact";

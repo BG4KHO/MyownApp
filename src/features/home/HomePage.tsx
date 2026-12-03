@@ -108,6 +108,12 @@ export function HomePage() {
   const otherItems =
     todayItems?.filter((item) => !item.completedAt && item.priority !== "focus") ??
     [];
+  const todayTotal = todayItems?.length ?? 0;
+  const todayCompleted =
+    todayItems?.filter((item) => Boolean(item.completedAt)).length ?? 0;
+  const todayPercent = todayTotal
+    ? Math.round((todayCompleted / todayTotal) * 100)
+    : 0;
 
   return (
     <>
@@ -125,6 +131,38 @@ export function HomePage() {
           </Link>
         }
       />
+
+      <section className="today-progress-overview" aria-label="今日完成进度">
+        <header>
+          <div>
+            <span className="eyebrow">TODAY PROGRESS</span>
+            <strong>今日进度</strong>
+          </div>
+          <b>{todayPercent}%</b>
+        </header>
+        <div
+          aria-label="今日任务完成百分比"
+          aria-valuemax={100}
+          aria-valuemin={0}
+          aria-valuenow={todayPercent}
+          className="today-progress-track"
+          role="progressbar"
+        >
+          <i style={{ width: `${todayPercent}%` }} />
+        </div>
+        <footer>
+          <span>
+            已完成 {todayCompleted} / {todayTotal} 项
+          </span>
+          <span>
+            {todayTotal
+              ? todayPercent === 100
+                ? "今天的安排已经完成"
+                : `还有 ${todayTotal - todayCompleted} 项待处理`
+              : "今天还没有安排"}
+          </span>
+        </footer>
+      </section>
 
       <div className="home-grid">
         <SectionCard

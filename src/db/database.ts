@@ -114,6 +114,8 @@ export const defaultSettings = (): AppSettings => {
     updatedAt: at,
     archivedAt: null,
     deletedAt: null,
+    workspaceName: "生活工作台",
+    interfaceStyle: "liquid",
     weekStartsOn: 1,
     theme: "light",
     density: "comfortable",

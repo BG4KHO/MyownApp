@@ -327,6 +327,9 @@ export function ContentPage() {
   );
   const [platformFilter, setPlatformFilter] = useState("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedSnapshot, setSelectedSnapshot] = useState<ContentItem | null>(
+    null,
+  );
   const [createOpen, setCreateOpen] = useState(false);
   const [newTitle, setNewTitle] = useState("");
   const [newPlatform, setNewPlatform] = useState("公众号");
@@ -352,7 +355,12 @@ export function ContentPage() {
     items?.find(
       (item) =>
         item.id === selectedId || item.id === searchParams.get("open"),
-    ) ?? null;
+    ) ??
+    (selectedSnapshot &&
+    (selectedSnapshot.id === selectedId ||
+      selectedSnapshot.id === searchParams.get("open"))
+      ? selectedSnapshot
+      : null);
   const scheduled = visibleItems
     .filter((item) => item.plannedPublishDate)
     .sort((a, b) =>
@@ -445,7 +453,10 @@ export function ContentPage() {
               <ContentColumn
                 items={visibleItems.filter((item) => item.stage === stage.id)}
                 key={stage.id}
-                onOpen={(item) => setSelectedId(item.id)}
+                onOpen={(item) => {
+                  setSelectedId(item.id);
+                  setSelectedSnapshot(item);
+                }}
                 stage={stage}
               />
             ))}
@@ -457,7 +468,10 @@ export function ContentPage() {
             <button
               className="calendar-row"
               key={item.id}
-              onClick={() => setSelectedId(item.id)}
+              onClick={() => {
+                setSelectedId(item.id);
+                setSelectedSnapshot(item);
+              }}
               type="button"
             >
               <time>{item.plannedPublishDate}</time>
@@ -520,6 +534,7 @@ export function ContentPage() {
           key={selected.id}
           onClose={() => {
             setSelectedId(null);
+            setSelectedSnapshot(null);
             setSearchParams({}, { replace: true });
           }}
         />

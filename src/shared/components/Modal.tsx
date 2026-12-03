@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 
 interface ModalProps {
   open: boolean;
@@ -20,7 +21,7 @@ export function Modal({ open, title, children, onClose }: ModalProps) {
 
   if (!open) return null;
 
-  return (
+  return createPortal(
     <div className="modal-backdrop" onMouseDown={onClose}>
       <div
         aria-labelledby={titleId}
@@ -39,6 +40,7 @@ export function Modal({ open, title, children, onClose }: ModalProps) {
         </header>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

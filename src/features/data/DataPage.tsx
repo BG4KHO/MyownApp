@@ -22,6 +22,7 @@ import { EmptyState } from "../../shared/components/EmptyState";
 import { PageHeader } from "../../shared/components/PageHeader";
 import { SectionCard } from "../../shared/components/SectionCard";
 import { useToast } from "../../shared/components/ToastProvider";
+import { InterfaceStylePicker } from "./InterfaceStylePicker";
 
 const countTables = [
   ["收件箱", "inbox"],
@@ -139,6 +140,21 @@ export function DataPage() {
       ) : null}
 
       <div className="data-grid">
+        <SectionCard
+          className="interface-settings-card"
+          title="界面风格"
+        >
+          <div className="interface-settings-copy">
+            <p>功能和数据保持一致，只改变视觉系统。设置会保存在本地数据文件中。</p>
+            <InterfaceStylePicker
+              onChange={(interfaceStyle) =>
+                void updateSetting({ interfaceStyle })
+              }
+              value={settings?.interfaceStyle ?? "liquid"}
+            />
+          </div>
+        </SectionCard>
+
         <SectionCard title="数据概览">
           <div className="count-grid">
             {counts.map((item) => (
@@ -196,6 +212,16 @@ export function DataPage() {
         <SectionCard title="应用设置">
           {settings ? (
             <div className="form-grid settings-form">
+              <label className="field span-2">
+                工作台名称
+                <input
+                  defaultValue={settings.workspaceName ?? "生活工作台"}
+                  onBlur={(event) => {
+                    const workspaceName = event.target.value.trim();
+                    if (workspaceName) void updateSetting({ workspaceName });
+                  }}
+                />
+              </label>
               <label className="field">
                 每周开始
                 <select

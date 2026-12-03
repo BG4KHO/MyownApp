@@ -1,0 +1,1115 @@
+/* Interface style chooser and the two non-glass visual systems. */
+
+.interface-settings-card {
+  grid-column: 1 / -1;
+}
+
+.interface-settings-copy {
+  padding: 15px 17px 17px;
+}
+
+.interface-settings-copy > p {
+  margin: 0 0 12px;
+  color: var(--label-secondary);
+  font-size: 11px;
+}
+
+.interface-style-picker {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.interface-style-option {
+  display: grid;
+  grid-template-columns: 29px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  min-height: 78px;
+  border: 1px solid var(--glass-border-dark);
+  border-radius: 12px;
+  padding: 12px;
+  color: var(--label-primary);
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.25), transparent 55%),
+    var(--glass-control);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.54);
+  text-align: left;
+  transition:
+    border-color 150ms ease,
+    background 150ms ease,
+    transform 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.interface-style-option:hover {
+  background: var(--glass-content-hover);
+}
+
+.interface-style-option.active {
+  border-color: rgba(0, 122, 255, 0.4);
+  background: var(--accent-soft);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 0 0 1px rgba(0, 122, 255, 0.08);
+}
+
+.interface-style-option svg {
+  width: 27px;
+  height: 27px;
+  color: var(--accent);
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+.interface-style-option span {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.interface-style-option strong {
+  font-size: 12px;
+  font-weight: 620;
+}
+
+.interface-style-option small {
+  color: var(--label-tertiary);
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+/* Notion: flat canvas, subtle separators, compact marks. */
+
+:root[data-interface-style="notion"] {
+  color-scheme: light;
+  --ui-font: "Inter", "SF Pro Text", "Segoe UI Variable Text", "Segoe UI",
+    "Microsoft YaHei UI", sans-serif;
+  --label-primary: #37352f;
+  --label-secondary: #6f6e69;
+  --label-tertiary: #96958f;
+  --accent: #2383e2;
+  --accent-strong: #0b6bcb;
+  --accent-soft: #eaf3fc;
+  --separator: #e9e9e7;
+  --separator-strong: #dcdbd8;
+  --glass-window: #ffffff;
+  --glass-window-strong: #ffffff;
+  --glass-content: #ffffff;
+  --glass-content-hover: #f7f7f5;
+  --glass-control: #ffffff;
+  --glass-control-hover: #f7f7f5;
+  --glass-border: #e9e9e7;
+  --glass-border-dark: #e3e2df;
+  --glass-highlight: none;
+  --shadow-window: none;
+  --shadow-card: 0 1px 2px rgba(15, 15, 15, 0.035);
+  --shadow-raised: 0 18px 50px rgba(15, 15, 15, 0.16);
+  --blur-window: none;
+  --blur-card: none;
+  --radius-window: 0px;
+  --radius-panel: 7px;
+  --radius-control: 6px;
+}
+
+:root[data-interface-style="notion"][data-theme="dark"] {
+  color-scheme: dark;
+  --label-primary: #edece9;
+  --label-secondary: #b6b5b0;
+  --label-tertiary: #878681;
+  --accent: #529cca;
+  --accent-strong: #7ab8e2;
+  --accent-soft: rgba(82, 156, 202, 0.14);
+  --separator: #373737;
+  --separator-strong: #494949;
+  --glass-window: #202020;
+  --glass-window-strong: #202020;
+  --glass-content: #252525;
+  --glass-content-hover: #2d2d2d;
+  --glass-control: #252525;
+  --glass-control-hover: #2d2d2d;
+  --glass-border: #373737;
+  --glass-border-dark: #424242;
+  --shadow-card: none;
+  --shadow-raised: 0 20px 55px rgba(0, 0, 0, 0.4);
+}
+
+:root[data-interface-style="notion"] body {
+  background: #f7f7f5;
+}
+
+:root[data-interface-style="notion"][data-theme="dark"] body {
+  background: #191919;
+}
+
+:root[data-interface-style="notion"] body::before {
+  display: none;
+}
+
+:root[data-interface-style="notion"] .app-shell {
+  grid-template-columns: 238px minmax(0, 1fr);
+  gap: 0;
+  padding: 0;
+}
+
+:root[data-interface-style="notion"] .sidebar {
+  top: 0;
+  height: 100vh;
+  margin: 0;
+  padding: 18px 12px 14px;
+  border-width: 0 1px 0 0;
+  border-radius: 0;
+  background: #f7f7f5;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:root[data-interface-style="notion"][data-theme="dark"] .sidebar {
+  background: #202020;
+}
+
+:root[data-interface-style="notion"] .brand-mark {
+  width: 34px;
+  height: 34px;
+  border: 1px solid #dcdbd8;
+  border-radius: 7px;
+  color: #fff;
+  background: #37352f;
+  box-shadow: none;
+}
+
+:root[data-interface-style="notion"] .nav-group {
+  margin-bottom: 9px;
+}
+
+:root[data-interface-style="notion"] .nav-link {
+  min-height: 33px;
+  border: 0;
+  border-radius: 5px;
+  color: #6f6e69;
+  font-size: 12px;
+}
+
+:root[data-interface-style="notion"] .nav-link:hover {
+  background: #efefed;
+}
+
+:root[data-interface-style="notion"] .nav-link.active {
+  border: 0;
+  color: #37352f;
+  background: #e9e9e7;
+  box-shadow: none;
+}
+
+:root[data-interface-style="notion"] .nav-link.active .nav-icon {
+  color: #2383e2;
+}
+
+:root[data-interface-style="notion"][data-theme="dark"] .nav-link:hover {
+  background: #2a2a2a;
+}
+
+:root[data-interface-style="notion"][data-theme="dark"] .nav-link.active {
+  color: #edece9;
+  background: #333333;
+}
+
+:root[data-interface-style="notion"] .topbar {
+  top: 0;
+  min-height: 62px;
+  margin: 0;
+  padding: 10px 26px;
+  border-width: 0 0 1px;
+  border-radius: 0;
+  background: #ffffff;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:root[data-interface-style="notion"][data-theme="dark"] .topbar {
+  background: #202020;
+}
+
+:root[data-interface-style="notion"] .topbar h2 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+:root[data-interface-style="notion"] .page-content {
+  max-width: 1460px;
+  padding: 34px 38px 54px;
+}
+
+:root[data-interface-style="notion"] .page-header h1 {
+  font-size: clamp(28px, 2.1vw, 34px);
+  font-weight: 700;
+}
+
+:root[data-interface-style="notion"] .eyebrow {
+  color: #96958f;
+  font-size: 9px;
+}
+
+:root[data-interface-style="notion"] .section-card,
+:root[data-interface-style="notion"] .surface-panel,
+:root[data-interface-style="notion"] .analytics-panel,
+:root[data-interface-style="notion"] .month-calendar,
+:root[data-interface-style="notion"] .data-table-wrap,
+:root[data-interface-style="notion"] .calendar-list,
+:root[data-interface-style="notion"] .reading-chart-panel,
+:root[data-interface-style="notion"] .dev-log,
+:root[data-interface-style="notion"] .client-list,
+:root[data-interface-style="notion"] .content-tile,
+:root[data-interface-style="notion"] .today-progress-overview,
+:root[data-interface-style="notion"] .module-toolbar {
+  border: 1px solid #e9e9e7;
+  border-radius: 7px;
+  background: #ffffff;
+  box-shadow: var(--shadow-card);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:root[data-interface-style="notion"][data-theme="dark"] .section-card,
+:root[data-interface-style="notion"][data-theme="dark"] .surface-panel,
+:root[data-interface-style="notion"][data-theme="dark"] .analytics-panel,
+:root[data-interface-style="notion"][data-theme="dark"] .month-calendar,
+:root[data-interface-style="notion"][data-theme="dark"] .data-table-wrap,
+:root[data-interface-style="notion"][data-theme="dark"] .calendar-list,
+:root[data-interface-style="notion"][data-theme="dark"] .reading-chart-panel,
+:root[data-interface-style="notion"][data-theme="dark"] .dev-log,
+:root[data-interface-style="notion"][data-theme="dark"] .client-list,
+:root[data-interface-style="notion"][data-theme="dark"] .content-tile,
+:root[data-interface-style="notion"][data-theme="dark"] .today-progress-overview,
+:root[data-interface-style="notion"][data-theme="dark"] .module-toolbar {
+  border-color: #373737;
+  background: #252525;
+}
+
+:root[data-interface-style="notion"] .section-card-header {
+  min-height: 47px;
+  border-color: #ecebe8;
+}
+
+:root[data-interface-style="notion"] .section-card-header h2,
+:root[data-interface-style="notion"] .panel-heading h3 {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+:root[data-interface-style="notion"] .quiet-button,
+:root[data-interface-style="notion"] .primary-button,
+:root[data-interface-style="notion"] .danger-button {
+  min-height: 32px;
+  border-radius: 5px;
+  box-shadow: none;
+  transform: none;
+}
+
+:root[data-interface-style="notion"] .quiet-button {
+  border: 1px solid #dcdbd8;
+  color: #4e4d48;
+  background: #ffffff;
+}
+
+:root[data-interface-style="notion"] .primary-button {
+  border: 1px solid #1a73c8;
+  color: #ffffff;
+  background: #2383e2;
+}
+
+:root[data-interface-style="notion"] .field input,
+:root[data-interface-style="notion"] .field select,
+:root[data-interface-style="notion"] .field textarea,
+:root[data-interface-style="notion"] .quick-capture textarea,
+:root[data-interface-style="notion"] .review-form textarea,
+:root[data-interface-style="notion"] .add-today-form input,
+:root[data-interface-style="notion"] .add-today-form select,
+:root[data-interface-style="notion"] .date-input,
+:root[data-interface-style="notion"] .search-input,
+:root[data-interface-style="notion"] .note-composer input,
+:root[data-interface-style="notion"] .note-composer textarea {
+  border: 1px solid #e3e2df;
+  border-radius: 5px;
+  background: #ffffff;
+  box-shadow: none;
+}
+
+:root[data-interface-style="notion"] .segmented {
+  border: 0;
+  border-radius: 5px;
+  background: #efefed;
+  box-shadow: none;
+}
+
+:root[data-interface-style="notion"] .segmented button {
+  border-radius: 4px;
+}
+
+:root[data-interface-style="notion"] .segmented button.active {
+  color: #37352f;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(15, 15, 15, 0.07);
+}
+
+:root[data-interface-style="notion"] .pipeline-column,
+:root[data-interface-style="notion"] .issue-column,
+:root[data-interface-style="notion"] .period-column,
+:root[data-interface-style="notion"] .meal-day {
+  border-color: #e9e9e7;
+  border-radius: 6px;
+  background: #f7f7f5;
+  box-shadow: none;
+}
+
+:root[data-interface-style="notion"] .pipeline-card,
+:root[data-interface-style="notion"] .issue-card,
+:root[data-interface-style="notion"] .today-item,
+:root[data-interface-style="notion"] .meal-entry {
+  border-color: #e3e2df;
+  border-radius: 5px;
+  background: #ffffff;
+  box-shadow: none;
+}
+
+:root[data-interface-style="notion"] .summary-grid {
+  gap: 1px;
+  background: #e9e9e7;
+}
+
+:root[data-interface-style="notion"] .summary-card {
+  background: #ffffff;
+}
+
+:root[data-interface-style="notion"] .summary-card:hover {
+  background: #f7f7f5;
+}
+
+:root[data-interface-style="notion"] .today-progress-track {
+  height: 6px;
+  background: #efefed;
+  box-shadow: none;
+}
+
+:root[data-interface-style="notion"] .today-progress-track i {
+  background: #2383e2;
+  box-shadow: none;
+}
+
+:root[data-interface-style="notion"] .game-card,
+:root[data-interface-style="notion"] .reading-book {
+  color: #37352f;
+  background: #f7f7f5;
+  border: 1px solid #e3e2df;
+  border-radius: 7px;
+  box-shadow: none;
+}
+
+:root[data-interface-style="notion"] .game-card > div span,
+:root[data-interface-style="notion"] .game-card > div small,
+:root[data-interface-style="notion"] .game-card p,
+:root[data-interface-style="notion"] .game-card footer,
+:root[data-interface-style="notion"] .reading-book > div:first-child,
+:root[data-interface-style="notion"] .reading-book > p,
+:root[data-interface-style="notion"] .reading-book footer {
+  color: #6f6e69;
+}
+
+:root[data-interface-style="notion"] .game-card::after {
+  display: none;
+}
+
+:root[data-interface-style="notion"] .game-card.tone-1,
+:root[data-interface-style="notion"] .reading-book.tone-1 {
+  border-top: 3px solid #d9730d;
+}
+
+:root[data-interface-style="notion"] .game-card.tone-2,
+:root[data-interface-style="notion"] .reading-book.tone-2 {
+  border-top: 3px solid #0f7b6c;
+}
+
+:root[data-interface-style="notion"] .game-card.tone-3,
+:root[data-interface-style="notion"] .reading-book.tone-3 {
+  border-top: 3px solid #6940a5;
+}
+
+:root[data-interface-style="notion"] .game-card.tone-4,
+:root[data-interface-style="notion"] .reading-book.tone-4 {
+  border-top: 3px solid #ad1a72;
+}
+
+:root[data-interface-style="notion"] .modal-card,
+:root[data-interface-style="notion"] .drawer-panel {
+  border: 1px solid #e3e2df;
+  border-radius: 7px;
+  background: #ffffff;
+  box-shadow: var(--shadow-raised);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:root[data-interface-style="notion"] .modal-backdrop,
+:root[data-interface-style="notion"] .drawer-backdrop {
+  background: rgba(15, 15, 15, 0.28);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:root[data-interface-style="notion"] .interface-style-option {
+  border-color: #e3e2df;
+  border-radius: 5px;
+  background: #ffffff;
+  box-shadow: none;
+}
+
+:root[data-interface-style="notion"] .interface-style-option.active {
+  border-color: #2383e2;
+  background: #eaf3fc;
+  box-shadow: none;
+}
+
+:root[data-interface-style="notion"][data-theme="dark"] .interface-style-option {
+  border-color: #424242;
+  background: #252525;
+}
+
+:root[data-interface-style="notion"][data-theme="dark"] .interface-style-option.active {
+  border-color: #529cca;
+  background: rgba(82, 156, 202, 0.14);
+}
+
+:root[data-interface-style="notion"][data-theme="dark"] .summary-card,
+:root[data-interface-style="notion"][data-theme="dark"] .pipeline-card,
+:root[data-interface-style="notion"][data-theme="dark"] .issue-card,
+:root[data-interface-style="notion"][data-theme="dark"] .today-item,
+:root[data-interface-style="notion"][data-theme="dark"] .meal-entry,
+:root[data-interface-style="notion"][data-theme="dark"] .engagement-card {
+  border-color: #3a3a3a;
+  background: #292929;
+}
+
+:root[data-interface-style="notion"][data-theme="dark"] .pipeline-column,
+:root[data-interface-style="notion"][data-theme="dark"] .issue-column,
+:root[data-interface-style="notion"][data-theme="dark"] .period-column,
+:root[data-interface-style="notion"][data-theme="dark"] .meal-day {
+  border-color: #373737;
+  background: #202020;
+}
+
+:root[data-interface-style="notion"][data-theme="dark"] .quiet-button,
+:root[data-interface-style="notion"][data-theme="dark"] .field input,
+:root[data-interface-style="notion"][data-theme="dark"] .field select,
+:root[data-interface-style="notion"][data-theme="dark"] .field textarea,
+:root[data-interface-style="notion"][data-theme="dark"] .quick-capture textarea,
+:root[data-interface-style="notion"][data-theme="dark"] .review-form textarea,
+:root[data-interface-style="notion"][data-theme="dark"] .add-today-form input,
+:root[data-interface-style="notion"][data-theme="dark"] .add-today-form select,
+:root[data-interface-style="notion"][data-theme="dark"] .date-input,
+:root[data-interface-style="notion"][data-theme="dark"] .search-input,
+:root[data-interface-style="notion"][data-theme="dark"] .note-composer input,
+:root[data-interface-style="notion"][data-theme="dark"] .note-composer textarea {
+  border-color: #424242;
+  color: var(--label-primary);
+  background: #252525;
+}
+
+:root[data-interface-style="notion"][data-theme="dark"] .segmented {
+  background: #303030;
+}
+
+:root[data-interface-style="notion"][data-theme="dark"] .segmented button.active {
+  color: var(--label-primary);
+  background: #3b3b3b;
+}
+
+:root[data-interface-style="notion"][data-theme="dark"] .game-card,
+:root[data-interface-style="notion"][data-theme="dark"] .reading-book {
+  border-color: #424242;
+  color: var(--label-primary);
+  background: #252525;
+}
+
+:root[data-interface-style="notion"][data-theme="dark"] .game-card > div span,
+:root[data-interface-style="notion"][data-theme="dark"] .game-card > div small,
+:root[data-interface-style="notion"][data-theme="dark"] .game-card p,
+:root[data-interface-style="notion"][data-theme="dark"] .game-card footer,
+:root[data-interface-style="notion"][data-theme="dark"] .reading-book > div:first-child,
+:root[data-interface-style="notion"][data-theme="dark"] .reading-book > p,
+:root[data-interface-style="notion"][data-theme="dark"] .reading-book footer {
+  color: var(--label-secondary);
+}
+
+:root[data-interface-style="notion"][data-theme="dark"] .modal-card,
+:root[data-interface-style="notion"][data-theme="dark"] .drawer-panel {
+  border-color: #424242;
+  background: #252525;
+}
+
+/* Neo-Brutalism: print colors, hard borders, offset mechanical depth. */
+
+:root[data-interface-style="brutalism"] {
+  color-scheme: light;
+  --ui-font: "Arial", "Segoe UI Variable Display", "Microsoft YaHei UI",
+    sans-serif;
+  --mono-font: "Cascadia Mono", Consolas, monospace;
+  --label-primary: #101010;
+  --label-secondary: #414141;
+  --label-tertiary: #636363;
+  --accent: #0057ff;
+  --accent-strong: #003fc0;
+  --accent-soft: #d9e6ff;
+  --danger: #ff3b30;
+  --success: #1f9d55;
+  --separator: #111111;
+  --separator-strong: #111111;
+  --glass-window: #fffdf4;
+  --glass-window-strong: #fffdf4;
+  --glass-content: #fffdf4;
+  --glass-content-hover: #fff4c8;
+  --glass-control: #ffffff;
+  --glass-control-hover: #ffefab;
+  --glass-border: #111111;
+  --glass-border-dark: #111111;
+  --glass-highlight: none;
+  --shadow-window: 6px 6px 0 #111111;
+  --shadow-card: 4px 4px 0 #111111;
+  --shadow-raised: 8px 8px 0 #111111;
+  --blur-window: none;
+  --blur-card: none;
+  --radius-window: 0px;
+  --radius-panel: 4px;
+  --radius-control: 3px;
+}
+
+:root[data-interface-style="brutalism"][data-theme="dark"] {
+  color-scheme: dark;
+  --label-primary: #f8f4e8;
+  --label-secondary: #d7d1c2;
+  --label-tertiary: #aaa496;
+  --accent: #72a4ff;
+  --accent-strong: #9bbfff;
+  --accent-soft: #243b64;
+  --separator: #f8f4e8;
+  --separator-strong: #f8f4e8;
+  --glass-window: #242424;
+  --glass-window-strong: #242424;
+  --glass-content: #2b2b2b;
+  --glass-content-hover: #373228;
+  --glass-control: #333333;
+  --glass-control-hover: #423d32;
+  --glass-border: #f8f4e8;
+  --glass-border-dark: #f8f4e8;
+  --shadow-window: 6px 6px 0 #f8f4e8;
+  --shadow-card: 4px 4px 0 #f8f4e8;
+  --shadow-raised: 8px 8px 0 #f8f4e8;
+}
+
+:root[data-interface-style="brutalism"] body {
+  background: #f2df8f;
+}
+
+:root[data-interface-style="brutalism"][data-theme="dark"] body {
+  background: #161616;
+}
+
+:root[data-interface-style="brutalism"] body::before {
+  display: none;
+}
+
+:root[data-interface-style="brutalism"] .app-shell {
+  grid-template-columns: 238px minmax(0, 1fr);
+  gap: 0;
+  padding: 0;
+}
+
+:root[data-interface-style="brutalism"] .sidebar {
+  top: 0;
+  height: 100vh;
+  margin: 0;
+  padding: 18px 12px 14px;
+  border-width: 0 3px 0 0;
+  border-radius: 0;
+  background: #ffffff;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:root[data-interface-style="brutalism"][data-theme="dark"] .sidebar {
+  background: #242424;
+}
+
+:root[data-interface-style="brutalism"] .brand-mark {
+  width: 35px;
+  height: 35px;
+  border: 2px solid #111111;
+  border-radius: 2px;
+  color: #111111;
+  background: #ffda45;
+  box-shadow: 3px 3px 0 #111111;
+}
+
+:root[data-interface-style="brutalism"] .nav-group {
+  margin-bottom: 9px;
+}
+
+:root[data-interface-style="brutalism"] .nav-group-label {
+  color: #101010;
+  font-family: var(--mono-font);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+:root[data-interface-style="brutalism"] .nav-link {
+  min-height: 34px;
+  border: 2px solid transparent;
+  border-radius: 2px;
+  color: #242424;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+:root[data-interface-style="brutalism"] .nav-link:hover {
+  border-color: #111111;
+  color: #111111;
+  background: #ffffff;
+}
+
+:root[data-interface-style="brutalism"] .nav-link.active {
+  border-color: #111111;
+  color: #111111;
+  background: #ffda45;
+  box-shadow: 3px 3px 0 #111111;
+}
+
+:root[data-interface-style="brutalism"] .nav-link.active .nav-icon {
+  color: #111111;
+  stroke-width: 2.2;
+}
+
+:root[data-interface-style="brutalism"] .topbar {
+  top: 0;
+  min-height: 65px;
+  margin: 0;
+  padding: 10px 24px;
+  border-width: 0 0 3px;
+  border-radius: 0;
+  background: #fffdf4;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:root[data-interface-style="brutalism"][data-theme="dark"] .topbar {
+  background: #242424;
+}
+
+:root[data-interface-style="brutalism"] .topbar h2 {
+  font-size: 18px;
+  font-weight: 850;
+  letter-spacing: -0.03em;
+}
+
+:root[data-interface-style="brutalism"] .page-content {
+  max-width: 1500px;
+  padding: 30px 32px 54px;
+}
+
+:root[data-interface-style="brutalism"] .page-header h1 {
+  font-size: clamp(30px, 2.5vw, 42px);
+  font-weight: 900;
+  letter-spacing: -0.045em;
+}
+
+:root[data-interface-style="brutalism"] .eyebrow {
+  color: #4d4d4d;
+  font-family: var(--mono-font);
+  font-weight: 800;
+}
+
+:root[data-interface-style="brutalism"] .page-header p {
+  color: #303030;
+  font-weight: 600;
+}
+
+:root[data-interface-style="brutalism"] .section-card,
+:root[data-interface-style="brutalism"] .surface-panel,
+:root[data-interface-style="brutalism"] .analytics-panel,
+:root[data-interface-style="brutalism"] .month-calendar,
+:root[data-interface-style="brutalism"] .data-table-wrap,
+:root[data-interface-style="brutalism"] .calendar-list,
+:root[data-interface-style="brutalism"] .reading-chart-panel,
+:root[data-interface-style="brutalism"] .dev-log,
+:root[data-interface-style="brutalism"] .client-list,
+:root[data-interface-style="brutalism"] .content-tile,
+:root[data-interface-style="brutalism"] .today-progress-overview,
+:root[data-interface-style="brutalism"] .module-toolbar {
+  border: 2px solid #111111;
+  border-radius: 4px;
+  background: #fffdf4;
+  box-shadow: var(--shadow-card);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:root[data-interface-style="brutalism"][data-theme="dark"] .section-card,
+:root[data-interface-style="brutalism"][data-theme="dark"] .surface-panel,
+:root[data-interface-style="brutalism"][data-theme="dark"] .analytics-panel,
+:root[data-interface-style="brutalism"][data-theme="dark"] .month-calendar,
+:root[data-interface-style="brutalism"][data-theme="dark"] .data-table-wrap,
+:root[data-interface-style="brutalism"][data-theme="dark"] .calendar-list,
+:root[data-interface-style="brutalism"][data-theme="dark"] .reading-chart-panel,
+:root[data-interface-style="brutalism"][data-theme="dark"] .dev-log,
+:root[data-interface-style="brutalism"][data-theme="dark"] .client-list,
+:root[data-interface-style="brutalism"][data-theme="dark"] .content-tile,
+:root[data-interface-style="brutalism"][data-theme="dark"] .today-progress-overview,
+:root[data-interface-style="brutalism"][data-theme="dark"] .module-toolbar {
+  border-color: #f8f4e8;
+  background: #2b2b2b;
+}
+
+:root[data-interface-style="brutalism"] .section-card-header {
+  min-height: 48px;
+  border-bottom: 2px solid #111111;
+}
+
+:root[data-interface-style="brutalism"] .section-card-header h2,
+:root[data-interface-style="brutalism"] .panel-heading h3 {
+  font-size: 13px;
+  font-weight: 850;
+}
+
+:root[data-interface-style="brutalism"] .quiet-button,
+:root[data-interface-style="brutalism"] .primary-button,
+:root[data-interface-style="brutalism"] .danger-button {
+  min-height: 34px;
+  border: 2px solid #111111;
+  border-radius: 3px;
+  box-shadow: 3px 3px 0 #111111;
+  transform: translate(0, 0);
+}
+
+:root[data-interface-style="brutalism"] .quiet-button {
+  color: #111111;
+  background: #ffffff;
+}
+
+:root[data-interface-style="brutalism"] .primary-button {
+  color: #111111;
+  background: #ffda45;
+}
+
+:root[data-interface-style="brutalism"] .danger-button {
+  color: #ffffff;
+  background: #ff4b42;
+}
+
+:root[data-interface-style="brutalism"] .quiet-button:hover,
+:root[data-interface-style="brutalism"] .primary-button:hover,
+:root[data-interface-style="brutalism"] .danger-button:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #111111;
+}
+
+:root[data-interface-style="brutalism"] .quiet-button:active,
+:root[data-interface-style="brutalism"] .primary-button:active,
+:root[data-interface-style="brutalism"] .danger-button:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #111111;
+}
+
+:root[data-interface-style="brutalism"] .field input,
+:root[data-interface-style="brutalism"] .field select,
+:root[data-interface-style="brutalism"] .field textarea,
+:root[data-interface-style="brutalism"] .quick-capture textarea,
+:root[data-interface-style="brutalism"] .review-form textarea,
+:root[data-interface-style="brutalism"] .add-today-form input,
+:root[data-interface-style="brutalism"] .add-today-form select,
+:root[data-interface-style="brutalism"] .date-input,
+:root[data-interface-style="brutalism"] .search-input,
+:root[data-interface-style="brutalism"] .note-composer input,
+:root[data-interface-style="brutalism"] .note-composer textarea {
+  border: 2px solid #111111;
+  border-radius: 3px;
+  color: #111111;
+  background: #ffffff;
+  box-shadow: none;
+}
+
+:root[data-interface-style="brutalism"][data-theme="dark"] .field input,
+:root[data-interface-style="brutalism"][data-theme="dark"] .field select,
+:root[data-interface-style="brutalism"][data-theme="dark"] .field textarea,
+:root[data-interface-style="brutalism"][data-theme="dark"] .quick-capture textarea,
+:root[data-interface-style="brutalism"][data-theme="dark"] .review-form textarea,
+:root[data-interface-style="brutalism"][data-theme="dark"] .add-today-form input,
+:root[data-interface-style="brutalism"][data-theme="dark"] .add-today-form select,
+:root[data-interface-style="brutalism"][data-theme="dark"] .date-input,
+:root[data-interface-style="brutalism"][data-theme="dark"] .search-input,
+:root[data-interface-style="brutalism"][data-theme="dark"] .note-composer input,
+:root[data-interface-style="brutalism"][data-theme="dark"] .note-composer textarea {
+  border-color: #f8f4e8;
+  color: #f8f4e8;
+  background: #333333;
+}
+
+:root[data-interface-style="brutalism"] .segmented {
+  border: 2px solid #111111;
+  border-radius: 3px;
+  background: #ffffff;
+  box-shadow: none;
+}
+
+:root[data-interface-style="brutalism"] .segmented button {
+  border-radius: 0;
+  color: #111111;
+  font-weight: 700;
+}
+
+:root[data-interface-style="brutalism"] .segmented button.active {
+  color: #111111;
+  background: #ffda45;
+  box-shadow: none;
+}
+
+:root[data-interface-style="brutalism"] .pipeline-column,
+:root[data-interface-style="brutalism"] .issue-column,
+:root[data-interface-style="brutalism"] .period-column,
+:root[data-interface-style="brutalism"] .meal-day {
+  border: 2px solid #111111;
+  border-radius: 3px;
+  background: #f8f0d0;
+  box-shadow: none;
+}
+
+:root[data-interface-style="brutalism"] .pipeline-card,
+:root[data-interface-style="brutalism"] .issue-card,
+:root[data-interface-style="brutalism"] .today-item,
+:root[data-interface-style="brutalism"] .meal-entry {
+  border: 2px solid #111111;
+  border-radius: 3px;
+  background: #ffffff;
+  box-shadow: 2px 2px 0 #111111;
+}
+
+:root[data-interface-style="brutalism"] .summary-grid {
+  gap: 2px;
+  background: #111111;
+}
+
+:root[data-interface-style="brutalism"] .summary-card {
+  background: #fffdf4;
+}
+
+:root[data-interface-style="brutalism"] .summary-card:nth-child(4n + 1) {
+  background: #ffec9b;
+}
+
+:root[data-interface-style="brutalism"] .summary-card:nth-child(4n + 2) {
+  background: #b9dcff;
+}
+
+:root[data-interface-style="brutalism"] .summary-card:nth-child(4n + 3) {
+  background: #ffc8d6;
+}
+
+:root[data-interface-style="brutalism"] .summary-card:nth-child(4n + 4) {
+  background: #c9f3d9;
+}
+
+:root[data-interface-style="brutalism"] .summary-card:hover {
+  background: #ffffff;
+}
+
+:root[data-interface-style="brutalism"] .today-progress-track {
+  height: 10px;
+  border: 2px solid #111111;
+  border-radius: 0;
+  background: #ffffff;
+  box-shadow: none;
+}
+
+:root[data-interface-style="brutalism"] .today-progress-track i {
+  border-radius: 0;
+  background: #ff5c8a;
+  box-shadow: none;
+}
+
+:root[data-interface-style="brutalism"] .game-card,
+:root[data-interface-style="brutalism"] .reading-book {
+  border: 3px solid #111111;
+  border-radius: 3px;
+  color: #111111;
+  box-shadow: 5px 5px 0 #111111;
+}
+
+:root[data-interface-style="brutalism"] .game-card.tone-1,
+:root[data-interface-style="brutalism"] .reading-book.tone-1 {
+  background: #89bdff;
+}
+
+:root[data-interface-style="brutalism"] .game-card.tone-2,
+:root[data-interface-style="brutalism"] .reading-book.tone-2 {
+  background: #ffd55f;
+}
+
+:root[data-interface-style="brutalism"] .game-card.tone-3,
+:root[data-interface-style="brutalism"] .reading-book.tone-3 {
+  background: #e4a8ff;
+}
+
+:root[data-interface-style="brutalism"] .game-card.tone-4,
+:root[data-interface-style="brutalism"] .reading-book.tone-4 {
+  background: #ffa7b8;
+}
+
+:root[data-interface-style="brutalism"] .game-card.tone-5 {
+  background: #91e0b0;
+}
+
+:root[data-interface-style="brutalism"] .modal-card,
+:root[data-interface-style="brutalism"] .drawer-panel {
+  border: 3px solid #111111;
+  border-radius: 4px;
+  background: #fffdf4;
+  box-shadow: var(--shadow-raised);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:root[data-interface-style="brutalism"] .modal-backdrop,
+:root[data-interface-style="brutalism"] .drawer-backdrop {
+  background: rgba(0, 0, 0, 0.36);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:root[data-interface-style="brutalism"] .interface-style-option {
+  border: 2px solid #111111;
+  border-radius: 3px;
+  background: #ffffff;
+  box-shadow: 3px 3px 0 #111111;
+}
+
+:root[data-interface-style="brutalism"] .interface-style-option.active {
+  border-color: #111111;
+  background: #ffda45;
+  box-shadow: 4px 4px 0 #111111;
+}
+
+:root[data-interface-style="brutalism"][data-theme="dark"] .nav-group-label {
+  color: var(--label-primary);
+}
+
+:root[data-interface-style="brutalism"][data-theme="dark"] .nav-link {
+  color: var(--label-secondary);
+}
+
+:root[data-interface-style="brutalism"][data-theme="dark"] .nav-link:hover {
+  border-color: var(--label-primary);
+  color: var(--label-primary);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+:root[data-interface-style="brutalism"][data-theme="dark"] .nav-link.active {
+  border-color: var(--label-primary);
+  color: #111111;
+  background: #ffda45;
+  box-shadow: 3px 3px 0 var(--label-primary);
+}
+
+:root[data-interface-style="brutalism"][data-theme="dark"] .page-header p,
+:root[data-interface-style="brutalism"][data-theme="dark"] .eyebrow {
+  color: var(--label-secondary);
+}
+
+:root[data-interface-style="brutalism"][data-theme="dark"] .section-card-header {
+  border-bottom-color: var(--label-primary);
+}
+
+:root[data-interface-style="brutalism"][data-theme="dark"] .pipeline-column,
+:root[data-interface-style="brutalism"][data-theme="dark"] .issue-column,
+:root[data-interface-style="brutalism"][data-theme="dark"] .period-column,
+:root[data-interface-style="brutalism"][data-theme="dark"] .meal-day {
+  border-color: var(--label-primary);
+  background: #222222;
+}
+
+:root[data-interface-style="brutalism"][data-theme="dark"] .pipeline-card,
+:root[data-interface-style="brutalism"][data-theme="dark"] .issue-card,
+:root[data-interface-style="brutalism"][data-theme="dark"] .today-item,
+:root[data-interface-style="brutalism"][data-theme="dark"] .meal-entry,
+:root[data-interface-style="brutalism"][data-theme="dark"] .engagement-card {
+  border-color: var(--label-primary);
+  color: var(--label-primary);
+  background: #333333;
+  box-shadow: 2px 2px 0 var(--label-primary);
+}
+
+:root[data-interface-style="brutalism"][data-theme="dark"] .segmented {
+  border-color: var(--label-primary);
+  background: #333333;
+}
+
+:root[data-interface-style="brutalism"][data-theme="dark"] .segmented button {
+  color: var(--label-secondary);
+}
+
+:root[data-interface-style="brutalism"][data-theme="dark"] .segmented button.active {
+  color: #111111;
+  background: #ffda45;
+}
+
+:root[data-interface-style="brutalism"][data-theme="dark"] .summary-card,
+:root[data-interface-style="brutalism"][data-theme="dark"] .summary-card strong,
+:root[data-interface-style="brutalism"][data-theme="dark"] .summary-card span,
+:root[data-interface-style="brutalism"][data-theme="dark"] .summary-card small {
+  color: #111111;
+}
+
+:root[data-interface-style="brutalism"][data-theme="dark"] .today-progress-track {
+  border-color: var(--label-primary);
+  background: #333333;
+}
+
+:root[data-interface-style="brutalism"][data-theme="dark"] .modal-card,
+:root[data-interface-style="brutalism"][data-theme="dark"] .drawer-panel {
+  border-color: var(--label-primary);
+  color: var(--label-primary);
+  background: #2b2b2b;
+}
+
+:root[data-interface-style="brutalism"][data-theme="dark"] .interface-style-option {
+  border-color: var(--label-primary);
+  color: var(--label-primary);
+  background: #333333;
+  box-shadow: 3px 3px 0 var(--label-primary);
+}
+
+:root[data-interface-style="brutalism"][data-theme="dark"] .interface-style-option.active {
+  color: #111111;
+  background: #ffda45;
+  box-shadow: 4px 4px 0 var(--label-primary);
+}
+
+:root[data-interface-style="notion"] .interface-settings-copy > p,
+:root[data-interface-style="notion"] .interface-style-option small {
+  color: var(--label-secondary);
+}
+
+:root[data-interface-style="brutalism"] .interface-settings-copy > p,
+:root[data-interface-style="brutalism"] .interface-style-option small {
+  color: var(--label-secondary);
+  font-weight: 600;
+}
+
+@media (max-width: 1100px) {
+  .interface-style-picker {
+    grid-template-columns: 1fr;
+  }
+}

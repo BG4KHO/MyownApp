@@ -31,6 +31,13 @@ import { PageHeader } from "../../shared/components/PageHeader";
 import { SaveStatus } from "../../shared/components/SaveStatus";
 import { useToast } from "../../shared/components/ToastProvider";
 
+const engagementStageLabels: Record<ConsultingEngagement["stage"], string> = {
+  discovery: "沟通中",
+  active: "进行中",
+  delivery: "交付中",
+  completed: "已完成",
+};
+
 function MeetingEditor({
   meeting,
   onClose,
@@ -392,17 +399,25 @@ export function ConsultingPage() {
             ) : (
               <>
                 <div className="engagement-bar">
-                  <select
-                    aria-label="选择咨询项目"
-                    onChange={(event) => setEngagementId(event.target.value)}
-                    value={activeEngagementId}
-                  >
+                  <div className="engagement-grid" aria-label="咨询项目列表">
                     {engagements.map((item) => (
-                      <option key={item.id} value={item.id}>
-                        {item.name}
-                      </option>
+                      <button
+                        aria-pressed={item.id === activeEngagementId}
+                        className={`engagement-card${
+                          item.id === activeEngagementId ? " active" : ""
+                        }`}
+                        key={item.id}
+                        onClick={() => setEngagementId(item.id)}
+                        type="button"
+                      >
+                        <strong>{item.name}</strong>
+                        <span>{engagementStageLabels[item.stage]}</span>
+                        <small>
+                          {item.nextAction || "尚未填写下一步行动"}
+                        </small>
+                      </button>
                     ))}
-                  </select>
+                  </div>
                   <span className={`payment-status ${engagement?.paymentStatus}`}>
                     {engagement?.paymentStatus === "paid"
                       ? "已收款"

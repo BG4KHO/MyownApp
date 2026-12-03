@@ -94,7 +94,7 @@ function IssueColumn({
 }: {
   status: { id: DevIssueStatus; label: string };
   issues: DevIssue[];
-  onOpen: (id: string) => void;
+  onOpen: (issue: DevIssue) => void;
 }) {
   const { isOver, setNodeRef } = useDroppable({ id: status.id });
   return (
@@ -105,7 +105,7 @@ function IssueColumn({
       </header>
       <div className="issue-card-list">
         {issues.map((issue) => (
-          <IssueCard issue={issue} key={issue.id} onOpen={() => onOpen(issue.id)} />
+          <IssueCard issue={issue} key={issue.id} onOpen={() => onOpen(issue)} />
         ))}
         {!issues.length ? <p className="period-empty">拖入事项</p> : null}
       </div>
@@ -261,6 +261,8 @@ export function DevelopmentPage() {
   const [projectId, setProjectId] = useState("");
   const [view, setView] = useState<"board" | "list" | "log">("board");
   const [selectedIssueId, setSelectedIssueId] = useState<string | null>(null);
+  const [selectedIssueSnapshot, setSelectedIssueSnapshot] =
+    useState<DevIssue | null>(null);
   const [projectModal, setProjectModal] = useState(false);
   const [issueModal, setIssueModal] = useState(false);
   const [projectName, setProjectName] = useState("");
@@ -304,16 +306,20 @@ export function DevelopmentPage() {
     [],
     [],
   );
-  const selectedIssue = useLiveQuery(
-    () =>
-      selectedIssueId || searchParams.get("issue")
-        ? db.devIssues
-            .get(selectedIssueId ?? searchParams.get("issue")!)
-            .then((row) => row ?? null)
-        : null,
-    [selectedIssueId, searchParams],
-    null,
-  );
+  const selectedIssue =
+    issues?.find(
+      (issue) =>
+        issue.id === selectedIssueId || issue.id === searchParams.get("issue"),
+    ) ??
+    (selectedIssueSnapshot &&
+    (selectedIssueSnapshot.id === selectedIssueId ||
+      selectedIssueSnapshot.id === searchParams.get("issue"))
+      ? selectedIssueSnapshot
+      : null);
+  const openIssue = (issue: DevIssue) => {
+    setSelectedIssueId(issue.id);
+    setSelectedIssueSnapshot(issue);
+  };
 
   const createProject = async () => {
     if (!projectName.trim()) return;
@@ -437,7 +443,7 @@ export function DevelopmentPage() {
                   <IssueColumn
                     issues={(issues ?? []).filter((issue) => issue.status === status.id)}
                     key={status.id}
-                    onOpen={setSelectedIssueId}
+                    onOpen={openIssue}
                     status={status}
                   />
                 ))}
@@ -457,7 +463,7 @@ export function DevelopmentPage() {
                 </thead>
                 <tbody>
                   {issues?.map((issue) => (
-                    <tr key={issue.id} onClick={() => setSelectedIssueId(issue.id)}>
+                    <tr key={issue.id} onClick={() => openIssue(issue)}>
                       <td>{issue.title}</td>
                       <td>{issueKindLabel(issue.kind)}</td>
                       <td>
@@ -556,6 +562,7 @@ export function DevelopmentPage() {
           key={selectedIssue.id}
           onClose={() => {
             setSelectedIssueId(null);
+            setSelectedIssueSnapshot(null);
             setSearchParams({}, { replace: true });
           }}
         />

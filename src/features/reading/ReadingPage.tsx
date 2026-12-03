@@ -293,6 +293,9 @@ function ReadingBookEditor({
 export function ReadingPage() {
   const [filter, setFilter] = useState<"all" | ReadingStatus>("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedSnapshot, setSelectedSnapshot] = useState<ReadingBook | null>(
+    null,
+  );
   const [createOpen, setCreateOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [author, setAuthor] = useState("");
@@ -332,7 +335,9 @@ export function ReadingPage() {
   const visibleBooks = books.filter(
     (book) => filter === "all" || book.status === filter,
   );
-  const selectedBook = books.find((book) => book.id === selectedId);
+  const selectedBook =
+    books.find((book) => book.id === selectedId) ??
+    (selectedSnapshot?.id === selectedId ? selectedSnapshot : null);
 
   const create = async () => {
     if (!title.trim()) return;
@@ -348,6 +353,7 @@ export function ReadingPage() {
     setTotalPages("");
     setCreateOpen(false);
     setSelectedId(book.id);
+    setSelectedSnapshot(book);
     notify({ message: "书籍已加入书架" });
   };
   const maxMonthPages = Math.max(1, ...statistics.monthlyPages.map((item) => item.pages));
@@ -416,7 +422,10 @@ export function ReadingPage() {
             <button
               className={`reading-book tone-${(index % 4) + 1}`}
               key={book.id}
-              onClick={() => setSelectedId(book.id)}
+              onClick={() => {
+                setSelectedId(book.id);
+                setSelectedSnapshot(book);
+              }}
               type="button"
             >
               <div>
@@ -460,7 +469,10 @@ export function ReadingPage() {
         <ReadingBookEditor
           book={selectedBook}
           key={selectedBook.id}
-          onClose={() => setSelectedId(null)}
+          onClose={() => {
+            setSelectedId(null);
+            setSelectedSnapshot(null);
+          }}
         />
       ) : null}
     </>

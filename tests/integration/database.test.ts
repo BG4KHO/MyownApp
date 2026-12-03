@@ -52,6 +52,7 @@ describe("local database", () => {
     await ensureDatabaseDefaults(database);
     expect(await database.settings.get("app-settings")).toMatchObject({
       weekStartsOn: 1,
+      interfaceStyle: "liquid",
       platforms: ["公众号", "小红书", "B站", "抖音"],
     });
     expect(await database.appMeta.get("app-meta")).toBeDefined();

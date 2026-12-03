@@ -3,11 +3,12 @@ import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
 import { ensureDatabaseDefaults, db } from "../../db/database";
 import { requestPersistentStorage } from "../../db/repository";
-import { navigationItems } from "./navigation";
+import { navigationGroups, navigationItems } from "./navigation";
 import { Modal } from "../../shared/components/Modal";
 import { QuickCaptureForm } from "../../features/inbox/QuickCaptureForm";
 import { InboxPanel } from "../../features/inbox/InboxPanel";
 import { SearchModal } from "../../features/search/SearchModal";
+import { NavigationIcon } from "./NavigationIcon";
 
 export function AppShell() {
   const [quickCaptureOpen, setQuickCaptureOpen] = useState(false);
@@ -70,34 +71,48 @@ export function AppShell() {
     if (!settings) return;
     document.documentElement.dataset.theme = settings.theme;
     document.documentElement.dataset.density = settings.density;
+    document.documentElement.dataset.interfaceStyle =
+      settings.interfaceStyle ?? "liquid";
   }, [settings]);
 
   const active =
     navigationItems.find((item) =>
       item.to === "/" ? location.pathname === "/" : location.pathname.startsWith(item.to),
     ) ?? navigationItems[0];
+  const workspaceName = settings?.workspaceName?.trim() || "生活工作台";
+
+  useEffect(() => {
+    document.title = `${workspaceName} · ${active.label}`;
+  }, [active.label, workspaceName]);
 
   return (
     <div className="app-shell">
       <aside className="sidebar">
         <div className="brand">
-          <span className="brand-mark">生</span>
+          <span className="brand-mark">{workspaceName.slice(0, 1)}</span>
           <div>
-            <strong>生活工作台</strong>
+            <strong>{workspaceName}</strong>
             <small>只在本机运行</small>
           </div>
         </div>
         <nav aria-label="主导航">
-          {navigationItems.map((item, index) => (
-            <NavLink
-              className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}
-              end={item.to === "/"}
-              key={item.to}
-              to={item.to}
-            >
-              <span className="nav-index">{String(index + 1).padStart(2, "0")}</span>
-              {item.label}
-            </NavLink>
+          {navigationGroups.map((group) => (
+            <div className="nav-group" key={group.label}>
+              <span className="nav-group-label">{group.label}</span>
+              {group.items.map((item) => (
+                <NavLink
+                  className={({ isActive }) =>
+                    `nav-link${isActive ? " active" : ""}`
+                  }
+                  end={item.to === "/"}
+                  key={item.to}
+                  to={item.to}
+                >
+                  <NavigationIcon icon={item.icon} />
+                  <span>{item.label}</span>
+                </NavLink>
+              ))}
+            </div>
           ))}
         </nav>
         <div className="sidebar-foot">
@@ -109,7 +124,7 @@ export function AppShell() {
       <div className="workspace">
         <header className="topbar">
           <div>
-            <span className="topbar-kicker">个人生活工作台</span>
+            <span className="topbar-kicker">{workspaceName}</span>
             <h2>{active.label}</h2>
           </div>
           <div className="topbar-actions">
