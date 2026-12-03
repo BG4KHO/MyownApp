@@ -222,3 +222,73 @@ export async function createConsultingTimeEntry(
   await database.consultingTimeEntries.add(entry);
   return entry;
 }
+
+export async function deleteConsultingMeeting(
+  id: string,
+  database: WorkbenchDatabase = db,
+) {
+  const current = await database.consultingMeetings.get(id);
+  if (!current) throw new Error("会议记录不存在");
+  await database.consultingMeetings.put({
+    ...current,
+    deletedAt: nowIso(),
+    updatedAt: nowIso(),
+  });
+}
+
+export async function deleteConsultingDeliverable(
+  id: string,
+  database: WorkbenchDatabase = db,
+) {
+  const current = await database.consultingDeliverables.get(id);
+  if (!current) throw new Error("交付物不存在");
+  await database.consultingDeliverables.put({
+    ...current,
+    deletedAt: nowIso(),
+    updatedAt: nowIso(),
+  });
+}
+
+export async function deleteConsultingFollowUp(
+  id: string,
+  database: WorkbenchDatabase = db,
+) {
+  return database.transaction(
+    "rw",
+    database.consultingFollowUps,
+    database.todayItems,
+    async () => {
+      const current = await database.consultingFollowUps.get(id);
+      if (!current) throw new Error("跟进事项不存在");
+      const at = nowIso();
+      await database.consultingFollowUps.put({
+        ...current,
+        deletedAt: at,
+        updatedAt: at,
+      });
+      if (current.todayItemId) {
+        const todayItem = await database.todayItems.get(current.todayItemId);
+        if (todayItem && !todayItem.deletedAt) {
+          await database.todayItems.put({
+            ...todayItem,
+            deletedAt: at,
+            updatedAt: at,
+          });
+        }
+      }
+    },
+  );
+}
+
+export async function deleteConsultingTimeEntry(
+  id: string,
+  database: WorkbenchDatabase = db,
+) {
+  const current = await database.consultingTimeEntries.get(id);
+  if (!current) throw new Error("咨询工时不存在");
+  await database.consultingTimeEntries.put({
+    ...current,
+    deletedAt: nowIso(),
+    updatedAt: nowIso(),
+  });
+}

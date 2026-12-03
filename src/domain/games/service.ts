@@ -96,3 +96,31 @@ export async function addGameSession(
   });
   return session;
 }
+
+export async function deleteGame(
+  id: string,
+  database: WorkbenchDatabase = db,
+) {
+  return database.transaction(
+    "rw",
+    database.games,
+    database.gameSessions,
+    async () => {
+      const current = await database.games.get(id);
+      if (!current) throw new Error("游戏不存在");
+      const at = nowIso();
+      const sessions = await database.gameSessions
+        .where("gameId")
+        .equals(id)
+        .toArray();
+      await database.games.put({ ...current, deletedAt: at, updatedAt: at });
+      await database.gameSessions.bulkPut(
+        sessions.map((session) => ({
+          ...session,
+          deletedAt: at,
+          updatedAt: at,
+        })),
+      );
+    },
+  );
+}

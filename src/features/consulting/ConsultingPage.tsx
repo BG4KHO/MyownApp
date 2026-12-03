@@ -11,6 +11,10 @@ import {
   createConsultingFollowUp,
   createConsultingMeeting,
   createConsultingTimeEntry,
+  deleteConsultingDeliverable,
+  deleteConsultingFollowUp,
+  deleteConsultingMeeting,
+  deleteConsultingTimeEntry,
   updateConsultingDeliverable,
   updateConsultingEngagement,
   updateConsultingMeeting,
@@ -19,6 +23,7 @@ import { dateKeyFromDate } from "../../domain/dates";
 import type { ConsultingEngagement, ConsultingMeeting } from "../../domain/types";
 import { useAutoSave } from "../../shared/hooks/useAutoSave";
 import { Drawer } from "../../shared/components/Drawer";
+import { DeleteAction } from "../../shared/components/DeleteAction";
 import { EmptyState } from "../../shared/components/EmptyState";
 import { Modal } from "../../shared/components/Modal";
 import { PageHeader } from "../../shared/components/PageHeader";
@@ -46,13 +51,20 @@ function MeetingEditor({
     <Drawer open title={meeting.title} onClose={closeDrawer}>
       <div className="drawer-toolbar">
         <SaveStatus state={autoSave.state} />
-        <button
-          className="primary-button"
-          onClick={() => void autoSave.flush()}
-          type="button"
-        >
-          保存
-        </button>
+        <div className="inline-actions">
+          <button
+            className="primary-button"
+            onClick={() => void autoSave.flush()}
+            type="button"
+          >
+            保存
+          </button>
+          <DeleteAction
+            targetName={meeting.title}
+            onDelete={() => deleteConsultingMeeting(meeting.id)}
+            onDeleted={onClose}
+          />
+        </div>
       </div>
       <div className="form-grid">
         <label className="field span-2">
@@ -487,7 +499,7 @@ export function ConsultingPage() {
                       </button>
                     </div>
                     {deliverables?.map((deliverable) => (
-                      <div className="record-row static" key={deliverable.id}>
+                      <div className="record-row static actions" key={deliverable.id}>
                         <time>{deliverable.dueDate ?? "无截止日"}</time>
                         <strong>{deliverable.title}</strong>
                         <select
@@ -505,6 +517,11 @@ export function ConsultingPage() {
                           <option value="in_progress">进行中</option>
                           <option value="delivered">已交付</option>
                         </select>
+                        <DeleteAction
+                          compact
+                          targetName={deliverable.title}
+                          onDelete={() => deleteConsultingDeliverable(deliverable.id)}
+                        />
                       </div>
                     ))}
                   </div>
@@ -517,7 +534,7 @@ export function ConsultingPage() {
                       </button>
                     </div>
                     {followUps?.map((followUp) => (
-                      <div className="followup-row" key={followUp.id}>
+                      <div className="followup-row with-action" key={followUp.id}>
                         <button
                           className="check-button"
                           onClick={() =>
@@ -548,6 +565,11 @@ export function ConsultingPage() {
                         >
                           加入今日
                         </button>
+                        <DeleteAction
+                          compact
+                          targetName={followUp.title}
+                          onDelete={() => deleteConsultingFollowUp(followUp.id)}
+                        />
                       </div>
                     ))}
                   </div>
@@ -570,10 +592,15 @@ export function ConsultingPage() {
                       <span>累计咨询投入</span>
                     </div>
                     {timeEntries?.map((entry) => (
-                      <div className="record-row static" key={entry.id}>
+                      <div className="record-row static actions" key={entry.id}>
                         <time>{entry.date}</time>
                         <strong>{entry.note || "咨询工作"}</strong>
                         <span>{entry.minutes} 分钟</span>
+                        <DeleteAction
+                          compact
+                          targetName={`${entry.date} 咨询工时`}
+                          onDelete={() => deleteConsultingTimeEntry(entry.id)}
+                        />
                       </div>
                     ))}
                   </div>

@@ -145,3 +145,29 @@ export async function toggleGroceryPurchased(
     updatedAt: nowIso(),
   });
 }
+
+export async function deleteRecipe(
+  id: string,
+  database: WorkbenchDatabase = db,
+) {
+  const current = await database.recipes.get(id);
+  if (!current) throw new Error("食谱不存在");
+  await database.recipes.put({
+    ...current,
+    deletedAt: nowIso(),
+    updatedAt: nowIso(),
+  });
+}
+
+export async function deleteGroceryItem(
+  id: string,
+  database: WorkbenchDatabase = db,
+) {
+  const current = await database.groceryItems.get(id);
+  if (!current) throw new Error("采购项不存在");
+  await database.groceryItems.put({
+    ...current,
+    deletedAt: nowIso(),
+    updatedAt: nowIso(),
+  });
+}

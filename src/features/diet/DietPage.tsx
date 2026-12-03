@@ -6,6 +6,8 @@ import {
   addWater,
   createMealEntry,
   createRecipe,
+  deleteGroceryItem,
+  deleteRecipe,
   generateGroceryList,
   toggleGroceryPurchased,
   toggleMealConsumed,
@@ -13,6 +15,7 @@ import {
 } from "../../domain/diet/service";
 import type { MealEntry, MealType } from "../../domain/types";
 import { EmptyState } from "../../shared/components/EmptyState";
+import { DeleteAction } from "../../shared/components/DeleteAction";
 import { Modal } from "../../shared/components/Modal";
 import { PageHeader } from "../../shared/components/PageHeader";
 import { useToast } from "../../shared/components/ToastProvider";
@@ -281,6 +284,13 @@ export function DietPage() {
                 <span>本地食谱</span>
                 <strong>{recipe.name}</strong>
                 <p>{recipe.ingredients || "尚未填写食材"}</p>
+              <div className="tile-actions">
+                <DeleteAction
+                  compact
+                  targetName={recipe.name}
+                  onDelete={() => deleteRecipe(recipe.id)}
+                />
+              </div>
               </article>
             ))}
             {!recipes.length ? (
@@ -314,15 +324,22 @@ export function DietPage() {
           {groceries.length ? (
             <div className="grocery-list">
               {groceries.map((item) => (
-                <label key={item.id}>
-                  <input
-                    checked={item.purchased}
-                    onChange={() => void toggleGroceryPurchased(item.id)}
-                    type="checkbox"
+                <div className="grocery-row" key={item.id}>
+                  <label>
+                    <input
+                      checked={item.purchased}
+                      onChange={() => void toggleGroceryPurchased(item.id)}
+                      type="checkbox"
+                    />
+                    <span>{item.name}</span>
+                    <small>{item.quantity}</small>
+                  </label>
+                  <DeleteAction
+                    compact
+                    targetName={item.name}
+                    onDelete={() => deleteGroceryItem(item.id)}
                   />
-                  <span>{item.name}</span>
-                  <small>{item.quantity}</small>
-                </label>
+                </div>
               ))}
             </div>
           ) : (

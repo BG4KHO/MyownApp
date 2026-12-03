@@ -1377,6 +1377,22 @@ kbd {
   font-size: 9px;
 }
 
+.record-row.actions {
+  grid-template-columns: 115px minmax(0, 1fr) 130px 30px;
+}
+
+.record-row-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 32px;
+  gap: 8px;
+  align-items: center;
+  border-top: 1px solid #ebe7dc;
+}
+
+.record-row-shell .record-row {
+  border-top: 0;
+}
+
 .mini-select {
   min-height: 29px;
   border: 1px solid #d9d5c9;
@@ -1394,6 +1410,10 @@ kbd {
   align-items: center;
   border-top: 1px solid #ebe7dc;
   padding: 11px 3px;
+}
+
+.followup-row.with-action {
+  grid-template-columns: 24px minmax(0, 1fr) auto 30px;
 }
 
 .followup-row small {
@@ -1430,6 +1450,7 @@ kbd {
 }
 
 .content-tile {
+  position: relative;
   min-height: 140px;
   border: 1px solid #ddd9ce;
   border-radius: 13px;
@@ -1455,6 +1476,16 @@ kbd {
   color: #7f8780;
   font-size: 11px;
   line-height: 1.6;
+}
+
+.tile-actions {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+
+.delete-icon {
+  color: #9c4c43;
 }
 
 .borderless {
@@ -1633,21 +1664,28 @@ kbd {
   display: grid;
 }
 
-.grocery-list label {
+.grocery-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 32px;
+  gap: 8px;
+  align-items: center;
+  border-bottom: 1px solid #ebe7dc;
+}
+
+.grocery-row:last-child {
+  border-bottom: 0;
+}
+
+.grocery-row label {
   display: grid;
   grid-template-columns: 20px minmax(0, 1fr) 80px;
   gap: 8px;
   align-items: center;
   padding: 10px 0;
-  border-bottom: 1px solid #ebe7dc;
   font-size: 12px;
 }
 
-.grocery-list label:last-child {
-  border-bottom: 0;
-}
-
-.grocery-list label:has(input:checked) span {
+.grocery-row label:has(input:checked) span {
   color: #929891;
   text-decoration: line-through;
 }

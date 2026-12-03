@@ -158,6 +158,53 @@ export async function archiveDevProject(
   });
 }
 
+export async function deleteDevIssue(
+  id: string,
+  database: WorkbenchDatabase = db,
+) {
+  return updateDevIssue(id, { deletedAt: nowIso() }, database);
+}
+
+export async function deleteDevProject(
+  id: string,
+  database: WorkbenchDatabase = db,
+) {
+  return database.transaction(
+    "rw",
+    database.devProjects,
+    database.devIssues,
+    database.workSessions,
+    async () => {
+      const current = await database.devProjects.get(id);
+      if (!current) throw new Error("开发项目不存在");
+      const at = nowIso();
+      const issues = await database.devIssues
+        .where("projectId")
+        .equals(id)
+        .toArray();
+      const issueIds = new Set(issues.map((issue) => issue.id));
+      const sessions = (await database.workSessions.toArray()).filter((session) =>
+        issueIds.has(session.issueId),
+      );
+      await database.devProjects.put({
+        ...current,
+        deletedAt: at,
+        updatedAt: at,
+      });
+      await database.devIssues.bulkPut(
+        issues.map((issue) => ({ ...issue, deletedAt: at, updatedAt: at })),
+      );
+      await database.workSessions.bulkPut(
+        sessions.map((session) => ({
+          ...session,
+          deletedAt: at,
+          updatedAt: at,
+        })),
+      );
+    },
+  );
+}
+
 export function issueTimerMs(issue: DevIssue, now = Date.now()) {
   return (
     issue.accumulatedMs +

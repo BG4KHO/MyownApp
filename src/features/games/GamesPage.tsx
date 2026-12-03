@@ -5,12 +5,14 @@ import { db } from "../../db/database";
 import {
   addGameSession,
   createGame,
+  deleteGame,
   setNextGameToPlay,
   updateGame,
 } from "../../domain/games/service";
 import type { Game } from "../../domain/types";
 import { useAutoSave } from "../../shared/hooks/useAutoSave";
 import { Drawer } from "../../shared/components/Drawer";
+import { DeleteAction } from "../../shared/components/DeleteAction";
 import { EmptyState } from "../../shared/components/EmptyState";
 import { Modal } from "../../shared/components/Modal";
 import { PageHeader } from "../../shared/components/PageHeader";
@@ -62,18 +64,25 @@ function GameEditor({ game, onClose }: { game: Game; onClose: () => void }) {
     <Drawer open title={game.title} onClose={closeDrawer}>
       <div className="drawer-toolbar">
         <SaveStatus state={autoSave.state} />
-        <button
-          className={draft.nextToPlay ? "primary-button" : "quiet-button"}
-          onClick={() => {
-            void setNextGameToPlay(game.id).then(({ nextState }) => {
-              setDraft((current) => ({ ...current, nextToPlay: nextState }));
-              notify({ message: nextState ? "已标记下一次继续玩" : "已取消标记" });
-            });
-          }}
-          type="button"
-        >
-          {draft.nextToPlay ? "下一次玩它" : "标记下一款"}
-        </button>
+        <div className="inline-actions">
+          <button
+            className={draft.nextToPlay ? "primary-button" : "quiet-button"}
+            onClick={() => {
+              void setNextGameToPlay(game.id).then(({ nextState }) => {
+                setDraft((current) => ({ ...current, nextToPlay: nextState }));
+                notify({ message: nextState ? "已标记下一次继续玩" : "已取消标记" });
+              });
+            }}
+            type="button"
+          >
+            {draft.nextToPlay ? "下一次玩它" : "标记下一款"}
+          </button>
+          <DeleteAction
+            targetName={game.title}
+            onDelete={() => deleteGame(game.id)}
+            onDeleted={onClose}
+          />
+        </div>
       </div>
       <div className="form-grid">
         <label className="field span-2">

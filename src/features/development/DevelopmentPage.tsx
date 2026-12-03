@@ -13,6 +13,8 @@ import {
   changeDevIssueStatus,
   createDevIssue,
   createDevProject,
+  deleteDevIssue,
+  deleteDevProject,
   devStatuses,
   issueKindLabel,
   issueTimerMs,
@@ -28,6 +30,7 @@ import {
 } from "../../domain/types";
 import { useAutoSave } from "../../shared/hooks/useAutoSave";
 import { Drawer } from "../../shared/components/Drawer";
+import { DeleteAction } from "../../shared/components/DeleteAction";
 import { EmptyState } from "../../shared/components/EmptyState";
 import { Modal } from "../../shared/components/Modal";
 import { PageHeader } from "../../shared/components/PageHeader";
@@ -163,9 +166,16 @@ function IssueEditor({
     <Drawer open title={issue.title || "开发事项"} onClose={closeDrawer}>
       <div className="drawer-toolbar">
         <SaveStatus state={autoSave.state} />
-        <button className="primary-button" onClick={() => void toggleTimer()} type="button">
-          {issue.runningSince ? "暂停计时" : "开始计时"}
-        </button>
+        <div className="inline-actions">
+          <button className="primary-button" onClick={() => void toggleTimer()} type="button">
+            {issue.runningSince ? "暂停计时" : "开始计时"}
+          </button>
+          <DeleteAction
+            targetName={issue.title || "开发事项"}
+            onDelete={() => deleteDevIssue(issue.id)}
+            onDeleted={onClose}
+          />
+        </div>
       </div>
       <div className="timer-panel">
         <span>累计工时</span>
@@ -396,17 +406,26 @@ export function DevelopmentPage() {
             <div className="inline-actions">
               <span className="muted">{issues?.length ?? 0} 个事项</span>
               {activeProjectId ? (
-                <button
-                  className="quiet-button"
-                  onClick={() =>
-                    void archiveDevProject(activeProjectId).then(() => {
-                      setProjectId("");
-                      notify({ message: "项目已归档" });
-                    })
-                  }
-                >
-                  归档当前项目
-                </button>
+                <div className="inline-actions">
+                  <button
+                    className="quiet-button"
+                    onClick={() =>
+                      void archiveDevProject(activeProjectId).then(() => {
+                        setProjectId("");
+                        notify({ message: "项目已归档" });
+                      })
+                    }
+                  >
+                    归档当前项目
+                  </button>
+                  <DeleteAction
+                    label="删除当前项目"
+                    targetName="当前开发项目"
+                    description="项目及其全部事项、工作时段都会移入回收站。"
+                    onDelete={() => deleteDevProject(activeProjectId)}
+                    onDeleted={() => setProjectId("")}
+                  />
+                </div>
               ) : null}
             </div>
           </div>

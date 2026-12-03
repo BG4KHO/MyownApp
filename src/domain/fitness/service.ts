@@ -153,3 +153,70 @@ export async function createBodyMetric(
   await database.bodyMetrics.add(metric);
   return metric;
 }
+
+export async function deleteFitnessPlan(
+  id: string,
+  database: WorkbenchDatabase = db,
+) {
+  const current = await database.fitnessPlans.get(id);
+  if (!current) throw new Error("训练计划不存在");
+  await database.fitnessPlans.put({
+    ...current,
+    deletedAt: nowIso(),
+    updatedAt: nowIso(),
+  });
+}
+
+export async function deleteExercise(
+  id: string,
+  database: WorkbenchDatabase = db,
+) {
+  const current = await database.exercises.get(id);
+  if (!current) throw new Error("训练动作不存在");
+  await database.exercises.put({
+    ...current,
+    deletedAt: nowIso(),
+    updatedAt: nowIso(),
+  });
+}
+
+export async function deleteFitnessSession(
+  id: string,
+  database: WorkbenchDatabase = db,
+) {
+  await database.transaction(
+    "rw",
+    database.fitnessSessions,
+    database.workoutSets,
+    async () => {
+      const current = await database.fitnessSessions.get(id);
+      if (!current) throw new Error("训练记录不存在");
+      const at = nowIso();
+      const sets = await database.workoutSets
+        .where("sessionId")
+        .equals(id)
+        .toArray();
+      await database.fitnessSessions.put({
+        ...current,
+        deletedAt: at,
+        updatedAt: at,
+      });
+      await database.workoutSets.bulkPut(
+        sets.map((set) => ({ ...set, deletedAt: at, updatedAt: at })),
+      );
+    },
+  );
+}
+
+export async function deleteBodyMetric(
+  id: string,
+  database: WorkbenchDatabase = db,
+) {
+  const current = await database.bodyMetrics.get(id);
+  if (!current) throw new Error("身体数据不存在");
+  await database.bodyMetrics.put({
+    ...current,
+    deletedAt: nowIso(),
+    updatedAt: nowIso(),
+  });
+}

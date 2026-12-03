@@ -78,3 +78,10 @@ export async function archiveContentItem(
 ) {
   return updateContentItem(id, { archivedAt: nowIso() }, database);
 }
+
+export async function deleteContentItem(
+  id: string,
+  database: WorkbenchDatabase = db,
+) {
+  return updateContentItem(id, { deletedAt: nowIso() }, database);
+}

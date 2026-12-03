@@ -10,11 +10,16 @@ import {
   createExercise,
   createFitnessPlan,
   createFitnessSession,
+  deleteBodyMetric,
+  deleteExercise,
+  deleteFitnessPlan,
+  deleteFitnessSession,
   getPreviousExercisePerformance,
   updateFitnessSession,
 } from "../../domain/fitness/service";
 import type { Exercise, FitnessSession } from "../../domain/types";
 import { Drawer } from "../../shared/components/Drawer";
+import { DeleteAction } from "../../shared/components/DeleteAction";
 import { EmptyState } from "../../shared/components/EmptyState";
 import { Modal } from "../../shared/components/Modal";
 import { PageHeader } from "../../shared/components/PageHeader";
@@ -336,16 +341,22 @@ export function FitnessPage() {
         <div className="surface-panel">
           {sessions.length ? (
             sessions.map((session) => (
-              <button
-                className="record-row"
-                key={session.id}
-                onClick={() => setSelectedSessionId(session.id)}
-                type="button"
-              >
-                <time>{session.date}</time>
-                <strong>{session.title}</strong>
-                <span>{session.status === "completed" ? "已完成" : "进行中"}</span>
-              </button>
+              <div className="record-row-shell" key={session.id}>
+                <button
+                  className="record-row"
+                  onClick={() => setSelectedSessionId(session.id)}
+                  type="button"
+                >
+                  <time>{session.date}</time>
+                  <strong>{session.title}</strong>
+                  <span>{session.status === "completed" ? "已完成" : "进行中"}</span>
+                </button>
+                <DeleteAction
+                  compact
+                  targetName={session.title}
+                  onDelete={() => deleteFitnessSession(session.id)}
+                />
+              </div>
             ))
           ) : (
             <EmptyState
@@ -372,6 +383,13 @@ export function FitnessPage() {
               <span>训练计划</span>
               <strong>{plan.name}</strong>
               <p>{plan.schedule || "尚未填写每周安排"}</p>
+              <div className="tile-actions">
+                <DeleteAction
+                  compact
+                  targetName={plan.name}
+                  onDelete={() => deleteFitnessPlan(plan.id)}
+                />
+              </div>
             </article>
           ))}
           {!plans.length ? (
@@ -389,6 +407,13 @@ export function FitnessPage() {
               <span>{exercise.type}</span>
               <strong>{exercise.name}</strong>
               <p>{exercise.notes || "暂无备注"}</p>
+              <div className="tile-actions">
+                <DeleteAction
+                  compact
+                  targetName={exercise.name}
+                  onDelete={() => deleteExercise(exercise.id)}
+                />
+              </div>
             </article>
           ))}
           {!exercises.length ? (
@@ -405,7 +430,7 @@ export function FitnessPage() {
             <div className="data-table-wrap borderless">
               <table className="data-table">
                 <thead>
-                  <tr><th>日期</th><th>体重</th><th>腰围</th><th>备注</th></tr>
+                  <tr><th>日期</th><th>体重</th><th>腰围</th><th>备注</th><th>操作</th></tr>
                 </thead>
                 <tbody>
                   {metrics.map((metric) => (
@@ -414,6 +439,13 @@ export function FitnessPage() {
                       <td>{metric.weight ?? "-"} kg</td>
                       <td>{metric.waist ?? "-"} cm</td>
                       <td>{metric.notes}</td>
+                      <td>
+                        <DeleteAction
+                          compact
+                          targetName={`${metric.date} 身体数据`}
+                          onDelete={() => deleteBodyMetric(metric.id)}
+                        />
+                      </td>
                     </tr>
                   ))}
                 </tbody>

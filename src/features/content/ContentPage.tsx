@@ -13,12 +13,14 @@ import {
   changeContentStage,
   contentStages,
   createContentItem,
+  deleteContentItem,
   updateContentItem,
 } from "../../domain/content/service";
 import type { ContentItem, ContentStage } from "../../domain/types";
 import { nowIso } from "../../domain/types";
 import { useAutoSave } from "../../shared/hooks/useAutoSave";
 import { Drawer } from "../../shared/components/Drawer";
+import { DeleteAction } from "../../shared/components/DeleteAction";
 import { EmptyState } from "../../shared/components/EmptyState";
 import { Modal } from "../../shared/components/Modal";
 import { PageHeader } from "../../shared/components/PageHeader";
@@ -130,18 +132,25 @@ function ContentEditor({
     <Drawer open title={item.title || "内容详情"} onClose={closeDrawer}>
       <div className="drawer-toolbar">
         <SaveStatus state={autoSave.state} />
-        <button
-          className="quiet-button"
-          onClick={() =>
-            void archiveContentItem(item.id).then(() => {
-              notify({ message: "内容已归档" });
-              onClose();
-            })
-          }
-          type="button"
-        >
-          归档
-        </button>
+        <div className="inline-actions">
+          <button
+            className="quiet-button"
+            onClick={() =>
+              void archiveContentItem(item.id).then(() => {
+                notify({ message: "内容已归档" });
+                onClose();
+              })
+            }
+            type="button"
+          >
+            归档
+          </button>
+          <DeleteAction
+            targetName={item.title || "自媒体内容"}
+            onDelete={() => deleteContentItem(item.id)}
+            onDeleted={onClose}
+          />
+        </div>
       </div>
       <div className="form-grid">
         <label className="field span-2">
