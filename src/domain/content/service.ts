@@ -33,6 +33,11 @@ export async function createContentItem(
     plannedPublishDate: input.plannedPublishDate ?? null,
     publishedAt: null,
     metrics: "",
+    viewCount: 0,
+    likeCount: 0,
+    commentCount: 0,
+    shareCount: 0,
+    favoriteCount: 0,
     retrospective: "",
   };
   await database.contentItems.add(content);

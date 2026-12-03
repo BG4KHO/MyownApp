@@ -8,6 +8,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { db } from "../../db/database";
+import { analyzeContent } from "../../domain/content/analytics";
 import {
   archiveContentItem,
   changeContentStage,
@@ -26,6 +27,7 @@ import { Modal } from "../../shared/components/Modal";
 import { PageHeader } from "../../shared/components/PageHeader";
 import { SaveStatus } from "../../shared/components/SaveStatus";
 import { useToast } from "../../shared/components/ToastProvider";
+import { ContentAnalyticsChart } from "./ContentAnalyticsChart";
 
 function ContentCard({
   item,
@@ -234,8 +236,63 @@ function ContentEditor({
         </label>
         {draft.stage === "published" ? (
           <>
+            <label className="field">
+              播放量
+              <input
+                min="0"
+                type="number"
+                value={draft.viewCount ?? 0}
+                onChange={(event) =>
+                  setField("viewCount", Math.max(0, Number(event.target.value)))
+                }
+              />
+            </label>
+            <label className="field">
+              点赞
+              <input
+                min="0"
+                type="number"
+                value={draft.likeCount ?? 0}
+                onChange={(event) =>
+                  setField("likeCount", Math.max(0, Number(event.target.value)))
+                }
+              />
+            </label>
+            <label className="field">
+              评论
+              <input
+                min="0"
+                type="number"
+                value={draft.commentCount ?? 0}
+                onChange={(event) =>
+                  setField("commentCount", Math.max(0, Number(event.target.value)))
+                }
+              />
+            </label>
+            <label className="field">
+              分享
+              <input
+                min="0"
+                type="number"
+                value={draft.shareCount ?? 0}
+                onChange={(event) =>
+                  setField("shareCount", Math.max(0, Number(event.target.value)))
+                }
+              />
+            </label>
+            <label className="field">
+              收藏
+              <input
+                min="0"
+                type="number"
+                value={draft.favoriteCount ?? 0}
+                onChange={(event) =>
+                  setField("favoriteCount", Math.max(0, Number(event.target.value)))
+                }
+              />
+            </label>
             <label className="field span-2">
-              表现数据
+              表现备注
               <textarea
                 rows={3}
                 value={draft.metrics}
@@ -265,7 +322,9 @@ function ContentEditor({
 }
 
 export function ContentPage() {
-  const [view, setView] = useState<"pipeline" | "calendar">("pipeline");
+  const [view, setView] = useState<"pipeline" | "calendar" | "analytics">(
+    "pipeline",
+  );
   const [platformFilter, setPlatformFilter] = useState("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
@@ -347,6 +406,13 @@ export function ContentPage() {
           >
             发布日历
           </button>
+          <button
+            className={view === "analytics" ? "active" : ""}
+            onClick={() => setView("analytics")}
+            type="button"
+          >
+            发布数据
+          </button>
         </div>
         <select
           aria-label="平台筛选"
@@ -385,7 +451,7 @@ export function ContentPage() {
             ))}
           </div>
         </DndContext>
-      ) : (
+      ) : view === "calendar" ? (
         <div className="calendar-list">
           {scheduled.map((item) => (
             <button
@@ -408,6 +474,8 @@ export function ContentPage() {
             />
           ) : null}
         </div>
+      ) : (
+        <ContentAnalyticsChart analytics={analyzeContent(visibleItems)} />
       )}
 
       <Modal open={createOpen} title="新建内容" onClose={() => setCreateOpen(false)}>

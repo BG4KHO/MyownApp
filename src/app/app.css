@@ -358,6 +358,8 @@ kbd {
 }
 
 .drawer-panel {
+  display: flex;
+  flex-direction: column;
   width: min(520px, 90vw);
   height: 100vh;
   padding: 21px 23px;
@@ -372,6 +374,9 @@ kbd {
 }
 
 .drawer-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
   padding-top: 18px;
 }
 
@@ -1486,6 +1491,143 @@ kbd {
 
 .delete-icon {
   color: #9c4c43;
+}
+
+.analytics-dashboard {
+  display: grid;
+  gap: 14px;
+}
+
+.analytics-kpis {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  overflow: hidden;
+  border: 1px solid #ddd9ce;
+  border-radius: 13px;
+  background: #e4e0d5;
+  gap: 1px;
+}
+
+.analytics-kpis article {
+  display: grid;
+  gap: 8px;
+  padding: 15px;
+  background: #fffef9;
+}
+
+.analytics-kpis article.accent {
+  color: #f6f3e9;
+  background: #2d4d41;
+}
+
+.analytics-kpis span {
+  color: #7b847d;
+  font-size: 9px;
+}
+
+.analytics-kpis article.accent span {
+  color: #bccbc2;
+}
+
+.analytics-kpis strong {
+  font-family: Georgia, serif;
+  font-size: 26px;
+  font-weight: 500;
+}
+
+.analytics-panel {
+  overflow: hidden;
+  border: 1px solid #ddd9ce;
+  border-radius: 13px;
+  background: #fffef9;
+}
+
+.analytics-panel > header {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  padding: 14px 17px 9px;
+}
+
+.analytics-panel > header h2 {
+  margin: 4px 0 0;
+  font-family: Georgia, "Microsoft YaHei", serif;
+  font-size: 19px;
+  font-weight: 500;
+}
+
+.analytics-panel > header > span {
+  color: #838b84;
+  font-size: 9px;
+}
+
+.analytics-chart {
+  display: block;
+  width: 100%;
+  padding: 8px 16px 15px;
+}
+
+.chart-grid-line {
+  stroke: #e8e4da;
+  stroke-dasharray: 3 5;
+}
+
+.chart-axis-label {
+  fill: #8b918b;
+  font-family: Consolas, monospace;
+  font-size: 9px;
+  text-anchor: middle;
+}
+
+.chart-item-label {
+  fill: #3a4841;
+  font-size: 10px;
+}
+
+.chart-bar {
+  fill: #527765;
+}
+
+.chart-value-label {
+  fill: #315346;
+  font-family: Consolas, monospace;
+  font-size: 9px;
+}
+
+.platform-bars {
+  display: grid;
+  gap: 11px;
+  padding: 12px 17px 18px;
+}
+
+.platform-bars > div {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr) 72px;
+  gap: 10px;
+  align-items: center;
+  font-size: 10px;
+}
+
+.platform-bars > div > div {
+  height: 10px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #ece9df;
+}
+
+.platform-bars i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #759a86, #c1a260);
+}
+
+.platform-bars strong {
+  color: #65726b;
+  font-family: Consolas, monospace;
+  font-size: 9px;
+  font-weight: 400;
+  text-align: right;
 }
 
 .borderless {

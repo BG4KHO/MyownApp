@@ -67,6 +67,11 @@ export interface ContentItem extends BaseRecord {
   plannedPublishDate?: DateKey | null;
   publishedAt?: string | null;
   metrics: string;
+  viewCount?: number;
+  likeCount?: number;
+  commentCount?: number;
+  shareCount?: number;
+  favoriteCount?: number;
   retrospective: string;
 }
 
