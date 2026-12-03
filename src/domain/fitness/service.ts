@@ -26,13 +26,14 @@ export async function createFitnessPlan(
 
 export async function createExercise(
   input: Pick<Exercise, "name"> &
-    Partial<Pick<Exercise, "type" | "notes">>,
+    Partial<Pick<Exercise, "type" | "bodyPart" | "notes">>,
   database: WorkbenchDatabase = db,
 ) {
   const exercise: Exercise = {
     ...baseRecord(),
     name: input.name.trim(),
     type: input.type ?? "strength",
+    bodyPart: input.bodyPart?.trim() ?? "",
     notes: input.notes ?? "",
   };
   await database.exercises.add(exercise);

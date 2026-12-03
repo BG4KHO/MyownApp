@@ -2,6 +2,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { db } from "../../db/database";
+import { monthKeyFromDate } from "../../domain/calendar";
 import { dateKeyFromDate } from "../../domain/dates";
 import {
   addWorkoutSet,
@@ -24,6 +25,7 @@ import { EmptyState } from "../../shared/components/EmptyState";
 import { Modal } from "../../shared/components/Modal";
 import { PageHeader } from "../../shared/components/PageHeader";
 import { useToast } from "../../shared/components/ToastProvider";
+import { FitnessCalendar } from "./FitnessCalendar";
 
 function SessionEditor({
   session,
@@ -185,7 +187,10 @@ function SessionEditor({
 }
 
 export function FitnessPage() {
-  const [tab, setTab] = useState<"week" | "plans" | "exercises" | "metrics">("week");
+  const [tab, setTab] = useState<
+    "calendar" | "week" | "plans" | "exercises" | "metrics"
+  >("calendar");
+  const [calendarMonth, setCalendarMonth] = useState(monthKeyFromDate());
   const [planModal, setPlanModal] = useState(false);
   const [exerciseModal, setExerciseModal] = useState(false);
   const [sessionModal, setSessionModal] = useState(false);
@@ -195,6 +200,7 @@ export function FitnessPage() {
   const [planSchedule, setPlanSchedule] = useState("");
   const [exerciseName, setExerciseName] = useState("");
   const [exerciseType, setExerciseType] = useState<Exercise["type"]>("strength");
+  const [exerciseBodyPart, setExerciseBodyPart] = useState("");
   const [sessionTitle, setSessionTitle] = useState("");
   const [sessionDate, setSessionDate] = useState(dateKeyFromDate(new Date()));
   const [sessionPlanId, setSessionPlanId] = useState("");
@@ -226,6 +232,14 @@ export function FitnessPage() {
     [],
     [],
   );
+  const allSets = useLiveQuery(
+    () =>
+      db.workoutSets
+        .toArray()
+        .then((rows) => rows.filter((row) => !row.deletedAt)),
+    [],
+    [],
+  );
   const metrics = useLiveQuery(
     () =>
       db.bodyMetrics
@@ -251,8 +265,13 @@ export function FitnessPage() {
 
   const createNewExercise = async () => {
     if (!exerciseName.trim()) return;
-    await createExercise({ name: exerciseName, type: exerciseType });
+    await createExercise({
+      name: exerciseName,
+      type: exerciseType,
+      bodyPart: exerciseBodyPart,
+    });
     setExerciseName("");
+    setExerciseBodyPart("");
     setExerciseModal(false);
   };
 
@@ -302,6 +321,7 @@ export function FitnessPage() {
       <div className="module-toolbar">
         <div className="segmented">
           {[
+            ["calendar", "训练日历"],
             ["week", "本周训练"],
             ["plans", "训练计划"],
             ["exercises", "动作库"],
@@ -337,7 +357,16 @@ export function FitnessPage() {
         </button>
       </div>
 
-      {tab === "week" ? (
+      {tab === "calendar" ? (
+        <FitnessCalendar
+          exercises={exercises}
+          month={calendarMonth}
+          onMonthChange={setCalendarMonth}
+          onOpenSession={setSelectedSessionId}
+          sessions={sessions}
+          sets={allSets}
+        />
+      ) : tab === "week" ? (
         <div className="surface-panel">
           {sessions.length ? (
             sessions.map((session) => (
@@ -404,7 +433,7 @@ export function FitnessPage() {
         <div className="card-grid">
           {exercises.map((exercise) => (
             <article className="content-tile" key={exercise.id}>
-              <span>{exercise.type}</span>
+              <span>{exercise.bodyPart || exercise.type}</span>
               <strong>{exercise.name}</strong>
               <p>{exercise.notes || "暂无备注"}</p>
               <div className="tile-actions">
@@ -472,6 +501,14 @@ export function FitnessPage() {
         <div className="form-grid">
           <label className="field span-2">动作名称<input autoFocus value={exerciseName} onChange={(event) => setExerciseName(event.target.value)} /></label>
           <label className="field">类型<select value={exerciseType} onChange={(event) => setExerciseType(event.target.value as Exercise["type"])}><option value="strength">力量</option><option value="cardio">有氧</option><option value="stretch">拉伸</option></select></label>
+          <label className="field">
+            训练部位
+            <input
+              placeholder="例如：胸、背、腿、核心"
+              value={exerciseBodyPart}
+              onChange={(event) => setExerciseBodyPart(event.target.value)}
+            />
+          </label>
         </div>
         <div className="modal-actions">
           <button className="quiet-button" onClick={() => setExerciseModal(false)}>取消</button>

@@ -1,6 +1,7 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { useState } from "react";
 import { db } from "../../db/database";
+import { monthKeyFromDate } from "../../domain/calendar";
 import { addDays, dateKeyFromDate } from "../../domain/dates";
 import {
   addWater,
@@ -19,6 +20,7 @@ import { DeleteAction } from "../../shared/components/DeleteAction";
 import { Modal } from "../../shared/components/Modal";
 import { PageHeader } from "../../shared/components/PageHeader";
 import { useToast } from "../../shared/components/ToastProvider";
+import { DietCalendar } from "./DietCalendar";
 
 const meals: Array<{ id: MealType; label: string }> = [
   { id: "breakfast", label: "早餐" },
@@ -39,7 +41,10 @@ export function DietPage() {
   const weekDates = Array.from({ length: 7 }, (_, index) =>
     addDays(weekStart, index),
   );
-  const [tab, setTab] = useState<"week" | "today" | "recipes" | "shopping">("week");
+  const [tab, setTab] = useState<
+    "calendar" | "week" | "today" | "recipes" | "shopping"
+  >("calendar");
+  const [calendarMonth, setCalendarMonth] = useState(monthKeyFromDate());
   const [mealEditor, setMealEditor] = useState<{
     date: string;
     mealType: MealType;
@@ -76,16 +81,15 @@ export function DietPage() {
     [weekStart],
     [],
   );
-  const waters = useLiveQuery(
+  const allWaters = useLiveQuery(
     () =>
       db.waterLogs
-        .where("date")
-        .equals(today)
         .toArray()
         .then((rows) => rows.filter((row) => !row.deletedAt)),
-    [today],
+    [],
     [],
   );
+  const waters = allWaters.filter((log) => log.date === today);
   const settings = useLiveQuery(() => db.settings.get("app-settings"), []);
   const waterTotal = waters.reduce((sum, log) => sum + log.amountMl, 0);
 
@@ -204,6 +208,7 @@ export function DietPage() {
       <div className="module-toolbar">
         <div className="segmented">
           {[
+            ["calendar", "饮食日历"],
             ["week", "本周餐单"],
             ["today", "今日饮食"],
             ["recipes", "食谱与偏好"],
@@ -237,7 +242,14 @@ export function DietPage() {
         ) : null}
       </div>
 
-      {tab === "week" || tab === "today" ? (
+      {tab === "calendar" ? (
+        <DietCalendar
+          meals={allMeals}
+          month={calendarMonth}
+          onMonthChange={setCalendarMonth}
+          waters={allWaters}
+        />
+      ) : tab === "week" || tab === "today" ? (
         <div className={`meal-plan${tab === "today" ? " day-view" : ""}`}>
           {(tab === "week" ? weekDates : [today]).map((date) => (
             <section className="meal-day" key={date}>

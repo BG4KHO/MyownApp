@@ -165,6 +165,7 @@ export interface FitnessPlan extends BaseRecord {
 export interface Exercise extends BaseRecord {
   name: string;
   type: "strength" | "cardio" | "stretch";
+  bodyPart?: string;
   notes: string;
 }
 
