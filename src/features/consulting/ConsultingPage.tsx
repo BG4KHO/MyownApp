@@ -11,6 +11,7 @@ import {
   createConsultingFollowUp,
   createConsultingMeeting,
   createConsultingTimeEntry,
+  deleteConsultingClient,
   deleteConsultingDeliverable,
   deleteConsultingFollowUp,
   deleteConsultingMeeting,
@@ -346,18 +347,31 @@ export function ConsultingPage() {
           <aside className="client-list">
             <header>客户</header>
             {clients.map((client) => (
-              <button
-                className={client.id === activeClientId ? "active" : ""}
-                key={client.id}
-                onClick={() => {
-                  setClientId(client.id);
-                  setEngagementId("");
-                }}
-                type="button"
-              >
-                <strong>{client.name}</strong>
-                <small>{client.contact || "未填写联系方式"}</small>
-              </button>
+              <div className="client-row" key={client.id}>
+                <button
+                  className={`client-select${client.id === activeClientId ? " active" : ""}`}
+                  onClick={() => {
+                    setClientId(client.id);
+                    setEngagementId("");
+                  }}
+                  type="button"
+                >
+                  <strong>{client.name}</strong>
+                  <small>{client.contact || "未填写联系方式"}</small>
+                </button>
+                <DeleteAction
+                  compact
+                  description="该客户及其全部咨询项目、会议、交付、跟进、工时和关联今日事项都会移入回收站。"
+                  targetName={client.name}
+                  onDelete={() => deleteConsultingClient(client.id)}
+                  onDeleted={() => {
+                    if (client.id === activeClientId) {
+                      setClientId("");
+                      setEngagementId("");
+                    }
+                  }}
+                />
+              </div>
             ))}
           </aside>
 

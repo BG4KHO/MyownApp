@@ -1248,28 +1248,36 @@ kbd {
   letter-spacing: 0.08em;
 }
 
-.client-list button {
+.client-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 32px;
+  gap: 3px;
+  align-items: center;
+  border-top: 1px solid #e8e4da;
+  padding-right: 7px;
+}
+
+.client-select {
   display: grid;
   width: 100%;
   gap: 3px;
   border: 0;
-  border-top: 1px solid #e8e4da;
   padding: 12px 16px;
   color: #34423b;
   background: transparent;
   text-align: left;
 }
 
-.client-list button:hover,
-.client-list button.active {
+.client-select:hover,
+.client-select.active {
   background: #edf0e9;
 }
 
-.client-list button strong {
+.client-select strong {
   font-size: 12px;
 }
 
-.client-list button small {
+.client-select small {
   color: #8a9089;
   font-size: 9px;
 }

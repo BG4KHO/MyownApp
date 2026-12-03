@@ -64,6 +64,76 @@ export async function updateConsultingEngagement(
   return updated;
 }
 
+export async function deleteConsultingClient(
+  id: string,
+  database: WorkbenchDatabase = db,
+) {
+  return database.transaction(
+    "rw",
+    [
+      database.consultingClients,
+      database.consultingEngagements,
+      database.consultingMeetings,
+      database.consultingDeliverables,
+      database.consultingFollowUps,
+      database.consultingTimeEntries,
+      database.todayItems,
+    ],
+    async () => {
+      const client = await database.consultingClients.get(id);
+      if (!client) throw new Error("咨询客户不存在");
+      const at = nowIso();
+      const engagements = (await database.consultingEngagements.toArray()).filter(
+        (engagement) => engagement.clientId === id && !engagement.deletedAt,
+      );
+      const engagementIds = new Set(engagements.map((engagement) => engagement.id));
+      const meetings = (await database.consultingMeetings.toArray()).filter(
+        (meeting) => engagementIds.has(meeting.engagementId) && !meeting.deletedAt,
+      );
+      const deliverables = (await database.consultingDeliverables.toArray()).filter(
+        (deliverable) =>
+          engagementIds.has(deliverable.engagementId) && !deliverable.deletedAt,
+      );
+      const followUps = (await database.consultingFollowUps.toArray()).filter(
+        (followUp) =>
+          engagementIds.has(followUp.engagementId) && !followUp.deletedAt,
+      );
+      const timeEntries = (await database.consultingTimeEntries.toArray()).filter(
+        (entry) => engagementIds.has(entry.engagementId) && !entry.deletedAt,
+      );
+      const todayIds = new Set(
+        followUps.map((followUp) => followUp.todayItemId).filter(Boolean),
+      );
+      const todayItems = (await database.todayItems.toArray()).filter(
+        (item) => todayIds.has(item.id) && !item.deletedAt,
+      );
+      const markDeleted = <T extends { deletedAt?: string | null }>(record: T) => ({
+        ...record,
+        deletedAt: at,
+        updatedAt: at,
+      });
+
+      await database.consultingClients.put(markDeleted(client));
+      await database.consultingEngagements.bulkPut(engagements.map(markDeleted));
+      await database.consultingMeetings.bulkPut(meetings.map(markDeleted));
+      await database.consultingDeliverables.bulkPut(
+        deliverables.map(markDeleted),
+      );
+      await database.consultingFollowUps.bulkPut(followUps.map(markDeleted));
+      await database.consultingTimeEntries.bulkPut(
+        timeEntries.map(markDeleted),
+      );
+      if (todayItems.length) {
+        await database.todayItems.bulkPut(todayItems.map(markDeleted));
+      }
+      return {
+        engagements: engagements.length,
+        followUps: followUps.length,
+      };
+    },
+  );
+}
+
 export async function createConsultingMeeting(
   engagementId: string,
   input: Pick<ConsultingMeeting, "title" | "meetingDate"> &
