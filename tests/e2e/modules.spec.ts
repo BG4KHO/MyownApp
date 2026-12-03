@@ -48,7 +48,7 @@ test("development project timer creates a persisted work log", async ({
   await dialog.getByRole("button", { name: "创建" }).click();
   await page.getByText("E2E 计时事项").click();
 
-  const issueDrawer = page.getByLabel("E2E 计时事项");
+  const issueDrawer = page.getByRole("complementary", { name: "E2E 计时事项" });
   await issueDrawer.getByRole("button", { name: "开始计时" }).click();
   await page.waitForTimeout(1_100);
   await issueDrawer.getByRole("button", { name: "暂停计时" }).click();
@@ -111,7 +111,9 @@ test("consulting follow-up and fitness sets complete their workflows", async ({
   dialog = page.getByRole("dialog", { name: "开始训练" });
   await dialog.getByLabel("训练名称").fill("E2E 下肢训练");
   await dialog.getByRole("button", { name: "开始" }).click();
-  const sessionDrawer = page.getByLabel("E2E 下肢训练");
+  const sessionDrawer = page.getByRole("complementary", {
+    name: "E2E 下肢训练",
+  });
   await sessionDrawer.getByLabel("次数").fill("8");
   await sessionDrawer.getByLabel("重量 kg").fill("40");
   await sessionDrawer.getByRole("button", { name: "添加一组" }).click();
@@ -153,7 +155,7 @@ test("diet grocery generation and game status persist", async ({ page }) => {
   await dialog.getByLabel("平台").fill("PC");
   await dialog.getByRole("button", { name: "添加" }).click();
   await page.getByText("E2E 游戏").click();
-  const gameDrawer = page.getByLabel("E2E 游戏");
+  const gameDrawer = page.getByRole("complementary", { name: "E2E 游戏" });
   await gameDrawer.getByRole("button", { name: "标记下一款" }).click();
   await expect(
     gameDrawer.getByRole("button", { name: "下一次玩它" }),

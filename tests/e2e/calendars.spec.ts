@@ -24,7 +24,7 @@ test("fitness calendar shows body part, exercise, reps and sets", async ({
   dialog = page.getByRole("dialog", { name: "开始训练" });
   await dialog.getByLabel("训练名称").fill("E2E 胸部训练");
   await dialog.getByRole("button", { name: "开始" }).click();
-  const drawer = page.getByLabel("E2E 胸部训练");
+  const drawer = page.getByRole("complementary", { name: "E2E 胸部训练" });
   await drawer.getByLabel("次数").fill("8");
   await drawer.getByRole("button", { name: "添加一组" }).click();
   await drawer.getByRole("button", { name: "添加一组" }).click();

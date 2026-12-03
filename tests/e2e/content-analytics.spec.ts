@@ -9,7 +9,7 @@ test("published video metrics render in the analytics chart", async ({ page }) =
   await dialog.getByRole("button", { name: "创建" }).click();
 
   await page.getByRole("main").getByText("视频数据图表").click();
-  const drawer = page.getByLabel("视频数据图表");
+  const drawer = page.getByRole("complementary", { name: "视频数据图表" });
   await drawer.getByLabel("阶段").selectOption("published");
   await drawer.getByLabel("播放量").fill("12000");
   await drawer.getByLabel("点赞").fill("600");
